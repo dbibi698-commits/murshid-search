@@ -45,7 +45,7 @@
     </div>
   </section>
 
-  <section class="panel glass">
+  <section class="panel glass" id="applock-panel">
     <h2><span data-i18n="applock_title">AppLock — Fingerprint only</span></h2>
     <p class="plain"><span data-i18n="applock_note">Your fingerprint never leaves your phone. It is checked by your phone itself — nothing biometric is sent to any server. This is a lock on this device only, not a login.</span></p>
     <p class="plain"><span data-i18n="applock_black">When you leave the app, the screen turns black in the app switcher — nothing is visible until your fingerprint unlocks it again.</span></p>
@@ -64,6 +64,11 @@
       <button class="btn danger" id="applock-remove" type="button"><span data-i18n="applock_remove">Remove fingerprint lock</span></button>
       <p class="plain"><span data-i18n="applock_cleared_note">If you clear this browser's data, the lock is removed too.</span></p>
     </div>
+  </section>
+
+  <section class="panel glass" id="applock-native-note" style="display:none">
+    <h2>🔒 Fingerprint lock</h2>
+    <p class="plain">Fingerprint lock: use the 🔒 button in the app's top bar (native lock).</p>
   </section>
 
   <section class="panel glass">

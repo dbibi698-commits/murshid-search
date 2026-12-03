@@ -510,6 +510,20 @@
     });
   }
 
+  /* Inside the Murshid Search APK the WebView cannot do WebAuthn at all
+     (NotSupportedError: Error connecting to Web Authentication service),
+     so the web AppLock toggle is dead there. The APK has its own native
+     BiometricPrompt lock on the top-bar 🔒 button — hide the web card
+     and point at that instead. Normal browsers keep the web AppLock. */
+  var inMurshidApp = false;
+  try { inMurshidApp = navigator.userAgent.indexOf("MurshidSearchApp") !== -1; } catch (e) {}
+  if (inMurshidApp) {
+    var apPanel = document.getElementById("applock-panel");
+    if (apPanel) apPanel.style.display = "none";
+    var apNote = document.getElementById("applock-native-note");
+    if (apNote) apNote.style.display = "block";
+  }
+
   /* AppLock controls (Settings page) */
   var apSwitch = document.getElementById("applock-switch");
   if (apSwitch) {
