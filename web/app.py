@@ -32,7 +32,7 @@ from flask import Flask, jsonify, redirect, render_template, request, url_for
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ai as ai_features  # noqa: E402
 from crawler import crawl_site, normalize_url, start_crawl  # noqa: E402
-from search import SearchEngine  # noqa: E402
+from search import SearchEngine, db_file_lock  # noqa: E402
 
 # Never log search queries (they travel in the URL). Werkzeug's access
 # log is off; the app never logs a query anywhere.
@@ -350,7 +350,7 @@ def _guard_admin_api():
             return jsonify({"error": "unauthorized"}), 401
 
 _seed_lock = threading.Lock()
-_seeded = False
+_seed_state = {"running": False}
 
 
 def _seed_worker(work_q):
@@ -369,28 +369,66 @@ def _seed_worker(work_q):
             work_q.task_done()
 
 
+def _seed_watcher(work_q):
+    """When the queue drains, mark the crawl finished so a later
+    empty index (e.g. after a corrupt-DB rebuild) can start a fresh
+    crawl instead of being blocked forever by a stale flag."""
+    work_q.join()
+    with _seed_lock:
+        _seed_state["running"] = False
+
+
 def _seed_if_empty():
     """On first start (empty index), crawl the seed sites in the
     background — a small pool of worker threads, never blocking the
     home page or a search. Search works incrementally as pages land.
-    Set MURSHID_SKIP_SEED=1 to skip seeding (local tests only)."""
-    global _seeded
+    Set MURSHID_SKIP_SEED=1 to skip seeding (local tests only).
+
+    Re-runnable: it starts a crawl whenever the index is empty and
+    no crawl is running — including after a corrupt-DB rebuild wiped
+    the index. The start decision is taken under the DB file lock so
+    two processes (old + new container during a deploy) can never
+    start competing crawls on the same DB; if the lock cannot be
+    taken, this process simply skips and keeps serving.
+    """
     with _seed_lock:
-        if _seeded:
+        if _seed_state["running"]:
             return
-        _seeded = True
         if os.environ.get("MURSHID_SKIP_SEED") == "1":
             return
         if engine.stats()["total_sites"] == 0:
-            work_q = queue.Queue()
-            for i, (url, name) in enumerate(SEED_SITES):
-                cap = (PRIORITY_SEED_CAP if i < PRIORITY_SEED_COUNT
-                       else EXTRA_SEED_CAP)
-                work_q.put((url, name, cap))
-            for _ in range(SEED_WORKERS):
-                t = threading.Thread(target=_seed_worker, args=(work_q,),
-                                     daemon=True)
-                t.start()
+            with db_file_lock(DB_PATH, timeout=2.0) as locked:
+                if not locked:
+                    return
+                # Re-check under the file lock: another process may
+                # have seeded already while we waited.
+                if engine.stats()["total_sites"] != 0:
+                    return
+                _seed_state["running"] = True
+                work_q = queue.Queue()
+                for i, (url, name) in enumerate(SEED_SITES):
+                    cap = (PRIORITY_SEED_CAP if i < PRIORITY_SEED_COUNT
+                           else EXTRA_SEED_CAP)
+                    work_q.put((url, name, cap))
+                for _ in range(SEED_WORKERS):
+                    t = threading.Thread(target=_seed_worker,
+                                         args=(work_q,), daemon=True)
+                    t.start()
+                threading.Thread(target=_seed_watcher, args=(work_q,),
+                                 daemon=True).start()
+
+
+def _on_db_healed():
+    """The engine rebuilt a corrupt DB, so the index is empty — clear
+    the stale "crawl running" flag (the old crawl's workers keep
+    finishing their queue, but a fresh full crawl is needed) and
+    restart the seed crawl so results refill on their own."""
+    with _seed_lock:
+        _seed_state["running"] = False
+    _seed_if_empty()
+
+
+engine.on_heal = _on_db_healed
 
 
 _seed_if_empty()
@@ -606,8 +644,7 @@ def admin_recrawl(site_id):
     site = engine.get_site(site_id)
     if site:
         engine.set_site_status(site_id, "pending", 0)
-        with engine._write_lock, engine._connect() as conn:
-            conn.execute("DELETE FROM pages WHERE site_id = ?", (site_id,))
+        engine.clear_site_pages(site_id)
         start_crawl(engine, site_id, site["url"])
     return redirect(url_for("admin"))
 
@@ -712,22 +749,7 @@ def api_sites():
 @app.route("/api/feed")
 def api_feed():
     """Latest indexed pages, for the home feed."""
-    with engine._connect() as conn:
-        rows = conn.execute(
-            "SELECT url, title, text, site, crawled_at FROM pages "
-            "ORDER BY crawled_at DESC, id DESC LIMIT 8"
-        ).fetchall()
-    items = []
-    for r in rows:
-        text = " ".join((r["text"] or "").split())
-        items.append({
-            "url": r["url"],
-            "title": r["title"] or r["url"],
-            "snippet": text[:160] + ("…" if len(text) > 160 else ""),
-            "site": r["site"] or "",
-            "crawled_at": r["crawled_at"] or "",
-        })
-    return jsonify(items)
+    return jsonify(engine.feed())
 
 
 @app.route("/api/crawl", methods=["POST"])
@@ -751,8 +773,7 @@ def api_recrawl(site_id):
     if not site:
         return jsonify({"error": "site not found"}), 404
     engine.set_site_status(site_id, "pending", 0)
-    with engine._write_lock, engine._connect() as conn:
-        conn.execute("DELETE FROM pages WHERE site_id = ?", (site_id,))
+    engine.clear_site_pages(site_id)
     start_crawl(engine, site_id, site["url"])
     return jsonify({"ok": True, "status": "crawling"})
 
@@ -824,8 +845,7 @@ def api_admin_recrawl():
     if not site:
         return jsonify({"error": "site not found"}), 404
     engine.set_site_status(site_id, "pending", 0)
-    with engine._write_lock, engine._connect() as conn:
-        conn.execute("DELETE FROM pages WHERE site_id = ?", (site_id,))
+    engine.clear_site_pages(site_id)
     start_crawl(engine, site_id, site["url"])
     return jsonify({"ok": True, "status": "crawling"})
 
