@@ -19,12 +19,17 @@
       tagline_a: "Searches only the sites you added — add any site from", tagline_b: ".",
       privacy_line: "No history is saved — your searches are never stored anywhere.",
       ai_only: "— only from the indexed sites",
+      ai_answer: "AI Answer",
+      ai_general_label: "— Index-e kichu paini — AI bolche:",
+      no_results_index: "No results in your index — add the site in Admin to search it next time.",
       type_to_search: "Type something to search — even a few letters are enough.",
       looks_through: "Murshid Search looks through the sites you added, nothing else.",
       results_for: "results for", from_image: "— searched with your image",
       no_results: "No results found for", try_fewer: "Try fewer words, or add the site from",
       results_for_q: "These are results for", search_instead: "Search instead for",
-      tab_all: "All", tab_sites: "Sites", tab_pages: "Pages",
+      tab_all: "All", tab_sites: "Sites", tab_pages: "Pages", tab_web: "Web",
+      web_not_setup: "Google Web search is not set up yet — add the Programmable Search Engine ID on the server to turn it on.",
+      try_index_instead: "Meanwhile, the All tab searches your own index.",
       admin_intro_a: "Murshid Search searches", admin_intro_only: "only",
       admin_intro_b: "the sites listed here — no other website is in the index. Paste any public URL (even one copied from Google), give it a name, and it becomes searchable.",
       admin_intro_c: "There is", admin_intro_nolimit: "no limit",
@@ -32,6 +37,9 @@
       add_site: "Add a site", name_label: "Name (the main search word for this site)",
       add_crawl: "Add & crawl", your_sites: "Your sites", pages_indexed: "pages indexed",
       added: "added", recrawl: "Recrawl", delete: "Delete", no_sites: "No sites yet — add one above.",
+      bulk_add: "Bulk add — many URLs at once",
+      bulk_add_note: "Paste one URL per line. Each one is added and crawled; the name comes from the page title (or the domain if there is none).",
+      bulk_added: "URLs added:", bulk_add_btn: "Add all & crawl",
       settings_note: "Your theme and language choices are saved only in your own browser. Nothing about you is sent to the server.",
       theme: "Theme", light: "☀️ Light", dark: "🌙 Dark", language: "Language",
       about: "About",
@@ -63,6 +71,7 @@
       applock_note: "Your fingerprint never leaves your phone. It is checked by your phone itself — nothing biometric is sent to any server. This is a lock on this device only, not a login.",
       applock_black: "When you leave the app, the screen turns black in the app switcher — nothing is visible until your fingerprint unlocks it again.",
       applock_no_sensor: "Your phone/browser has no fingerprint sensor available",
+      applock_sensor_unsure: "Sensor check says unavailable — try anyway, your phone may still have a fingerprint sensor.",
       applock_scope: "Lock applies to", applock_admin_only: "Admin panel only",
       applock_whole: "Whole app", applock_remove: "Remove fingerprint lock",
       applock_state_off: "AppLock: off", applock_state_on_admin: "AppLock: on — Admin panel only",
@@ -83,12 +92,17 @@
       tagline_a: "শুধু তোমার যোগ করা সাইটগুলোই খোঁজে —", tagline_b: " থেকে যেকোনো সাইট যোগ করো।",
       privacy_line: "কোনো ইতিহাস সংরক্ষণ করা হয় না — তোমার খোঁজ কখনও কোথাও সংরক্ষিত হয় না।",
       ai_only: "— শুধু ইনডেক্স করা সাইটগুলো থেকে",
+      ai_answer: "AI উত্তর",
+      ai_general_label: "— ইনডেক্সে কিছু পাইনি — AI বলছে:",
+      no_results_index: "তোমার ইনডেক্সে কোনো ফলাফল নেই — পরের বার খুঁজতে Admin থেকে সাইটটি যোগ করো।",
       type_to_search: "খুঁজতে কিছু লেখো — কয়েকটা অক্ষরই যথেষ্ট।",
       looks_through: "Murshid Search শুধু তোমার যোগ করা সাইটগুলোই দেখে, আর কিছু নয়।",
       results_for: "টি ফলাফল", from_image: "— তোমার ছবি দিয়ে খোঁজা হয়েছে",
       no_results: "কোনো ফলাফল পাওয়া যায়নি", try_fewer: "কম শব্দে চেষ্টা করো, বা সাইট যোগ করো",
       results_for_q: "এর ফলাফল দেখানো হচ্ছে", search_instead: "এর বদলে খোঁজো",
-      tab_all: "সব", tab_sites: "সাইট", tab_pages: "পেজ",
+      tab_all: "সব", tab_sites: "সাইট", tab_pages: "পেজ", tab_web: "ওয়েব",
+      web_not_setup: "Google Web search এখনো চালু হয়নি — সার্ভারে Programmable Search Engine ID দিলে চালু হবে।",
+      try_index_instead: "আপাতত All ট্যাব তোমার নিজের ইনডেক্স খোঁজে।",
       admin_intro_a: "Murshid Search খোঁজে", admin_intro_only: "শুধু",
       admin_intro_b: "এখানে তালিকাভুক্ত সাইটগুলো — ইনডেক্সে অন্য কোনো ওয়েবসাইট নেই। যেকোনো পাবলিক URL পেস্ট করো (Google থেকে কপি করা হলেও চলবে), একটি নাম দাও, আর তা খোঁজার যোগ্য হয়ে যাবে।",
       admin_intro_c: "কতগুলো URL যোগ করতে পারবে তার", admin_intro_nolimit: "কোনো সীমা নেই",
@@ -96,6 +110,9 @@
       add_site: "একটি সাইট যোগ করুন", name_label: "নাম (এই সাইটের প্রধান খোঁজার শব্দ)",
       add_crawl: "যোগ করুন ও ক্রল করুন", your_sites: "তোমার সাইটগুলো", pages_indexed: "পেজ ইনডেক্স করা হয়েছে",
       added: "যোগ করা হয়েছে", recrawl: "আবার ক্রল করুন", delete: "মুছুন", no_sites: "এখনও কোনো সাইট নেই — উপরে যোগ করো।",
+      bulk_add: "বাল্ক অ্যাড — একসাথে অনেক URL",
+      bulk_add_note: "প্রতি লাইনে একটি URL পেস্ট করো। প্রতিটি যোগ করে ক্রল করা হবে; নাম আসবে পেজের শিরোনাম থেকে (না থাকলে ডোমেইন থেকে)।",
+      bulk_added: "URL যোগ করা হয়েছে:", bulk_add_btn: "সব যোগ করো ও ক্রল করো",
       settings_note: "তোমার থিম ও ভাষার পছন্দ শুধু তোমার নিজের ব্রাউজারে সংরক্ষিত হয়। তোমার সম্পর্কে কিছুই সার্ভারে পাঠানো হয় না।",
       theme: "থিম", light: "☀️ হালকা", dark: "🌙 গাঢ়", language: "ভাষা",
       about: "সম্পর্কে",
@@ -127,6 +144,7 @@
       applock_note: "তোমার ফিঙ্গারপ্রিন্ট কখনও ফোন ছাড়ে না। এটি তোমার ফোনই যাচাই করে — কোনো বায়োমেট্রিক তথ্য কোনো সার্ভারে পাঠানো হয় না। এটি শুধু এই ডিভাইসের লক, লগইন নয়।",
       applock_black: "অ্যাপ ছেড়ে গেলে অ্যাপ সুইচারে স্ক্রিন কালো হয়ে যায় — ফিঙ্গারপ্রিন্ট না দেওয়া পর্যন্ত কিছুই দেখা যায় না।",
       applock_no_sensor: "তোমার ফোন/ব্রাউজারে কোনো ফিঙ্গারপ্রিন্ট সেন্সর নেই",
+      applock_sensor_unsure: "সেন্সর চেক বলছে পাওয়া যাচ্ছে না — তবু চেষ্টা করো, তোমার ফোনে ফিঙ্গারপ্রিন্ট সেন্সর থাকতে পারে।",
       applock_scope: "লক প্রযোজ্য হবে", applock_admin_only: "শুধু অ্যাডমিন প্যানেল",
       applock_whole: "পুরো অ্যাপ", applock_remove: "ফিঙ্গারপ্রিন্ট লক সরান",
       applock_state_off: "অ্যাপলক: বন্ধ", applock_state_on_admin: "অ্যাপলক: চালু — শুধু অ্যাডমিন প্যানেল",
@@ -147,12 +165,17 @@
       tagline_a: "सिर्फ़ आपकी जोड़ी गई साइट्स खोजता है —", tagline_b: " से कोई भी साइट जोड़ें।",
       privacy_line: "कोई इतिहास सहेजा नहीं जाता — आपकी खोजें कहीं भी संग्रहीत नहीं होतीं।",
       ai_only: "— सिर्फ़ इंडेक्स की गई साइट्स से",
+      ai_answer: "AI उत्तर",
+      ai_general_label: "— इंडेक्स में कुछ नहीं मिला — AI बोल रहा है:",
+      no_results_index: "आपके इंडेक्स में कोई परिणाम नहीं — अगली बार खोजने के लिए Admin से साइट जोड़ें।",
       type_to_search: "खोजने के लिए कुछ लिखें — कुछ अक्षर ही काफ़ी हैं।",
       looks_through: "Murshid Search सिर्फ़ आपकी जोड़ी गई साइट्स देखता है, और कुछ नहीं।",
       results_for: "परिणाम", from_image: "— आपकी तस्वीर से खोजा गया",
       no_results: "कोई परिणाम नहीं मिला", try_fewer: "कम शब्दों से कोशिश करें, या साइट जोड़ें",
       results_for_q: "के परिणाम दिखाए जा रहे हैं", search_instead: "इसके बजाय खोजें",
-      tab_all: "सभी", tab_sites: "साइट्स", tab_pages: "पेज",
+      tab_all: "सभी", tab_sites: "साइट्स", tab_pages: "पेज", tab_web: "वेब",
+      web_not_setup: "Google Web search अभी सेट नहीं है — सर्वर पर Programmable Search Engine ID डालने से चालू होगा।",
+      try_index_instead: "इस बीच, All टैब आपकी अपनी इंडेक्स खोजता है।",
       admin_intro_a: "Murshid Search खोजता है", admin_intro_only: "सिर्फ़",
       admin_intro_b: "यहाँ सूचीबद्ध साइट्स — इंडेक्स में कोई और वेबसाइट नहीं है। कोई भी सार्वजनिक URL पेस्ट करें (Google से कॉपी किया हुआ भी चलेगा), एक नाम दें, और वह खोजने योग्य हो जाएगा।",
       admin_intro_c: "कितने URL जोड़ सकते हैं, इसकी", admin_intro_nolimit: "कोई सीमा नहीं है",
@@ -160,6 +183,9 @@
       add_site: "साइट जोड़ें", name_label: "नाम (इस साइट का मुख्य खोज शब्द)",
       add_crawl: "जोड़ें और क्रॉल करें", your_sites: "आपकी साइट्स", pages_indexed: "पेज इंडेक्स किए गए",
       added: "जोड़ा गया", recrawl: "फिर से क्रॉल करें", delete: "हटाएँ", no_sites: "अभी कोई साइट नहीं — ऊपर से जोड़ें।",
+      bulk_add: "बल्क ऐड — एक साथ कई URL",
+      bulk_add_note: "हर लाइन में एक URL पेस्ट करें। हर एक जोड़ा और क्रॉल किया जाएगा; नाम पेज के शीर्षक से आएगा (न हो तो डोमेन से)।",
+      bulk_added: "URL जोड़े गए:", bulk_add_btn: "सभी जोड़ें और क्रॉल करें",
       settings_note: "आपकी थीम और भाषा की पसंद सिर्फ़ आपके अपने ब्राउज़र में सहेजी जाती है। आपके बारे में कुछ भी सर्वर पर नहीं भेजा जाता।",
       theme: "थीम", light: "☀️ हल्का", dark: "🌙 गहरा", language: "भाषा",
       about: "बारे में",
@@ -191,6 +217,7 @@
       applock_note: "आपका फ़िंगरप्रिंट कभी फ़ोन नहीं छोड़ता। इसे आपका फ़ोन ही जाँचता है — कोई बायोमेट्रिक जानकारी किसी सर्वर पर नहीं भेजी जाती। यह सिर्फ़ इस डिवाइस का लॉक है, लॉगिन नहीं।",
       applock_black: "ऐप छोड़ने पर ऐप स्विचर में स्क्रीन काली हो जाती है — फ़िंगरप्रिंट दिए बिना कुछ भी दिखाई नहीं देता।",
       applock_no_sensor: "आपके फ़ोन/ब्राउज़र में कोई फ़िंगरप्रिंट सेंसर उपलब्ध नहीं है",
+      applock_sensor_unsure: "सेंसर जाँच में उपलब्ध नहीं दिख रहा — फिर भी कोशिश करें, आपके फ़ोन में फ़िंगरप्रिंट सेंसर हो सकता है।",
       applock_scope: "लॉक लागू होगा", applock_admin_only: "सिर्फ़ एडमिन पैनल",
       applock_whole: "पूरा ऐप", applock_remove: "फ़िंगरप्रिंट लॉक हटाएँ",
       applock_state_off: "ऐपलॉक: बंद", applock_state_on_admin: "ऐपलॉक: चालू — सिर्फ़ एडमिन पैनल",
@@ -488,9 +515,13 @@
   if (apSwitch) {
     applockAvailable().then(function (ok) {
       if (!ok) {
-        apSwitch.disabled = true;
-        applockMsg(t("applock_no_sensor"), true);
-        return;
+        /* Do NOT hard-disable the switch: in an Android WebView this
+           check often returns false even when the phone HAS a
+           fingerprint sensor, which left the switch dead with the
+           "no sensor" message and the user could never even try.
+           Leave the switch usable and let the user attempt the
+           fingerprint; a real failure shows its real error below. */
+        applockMsg(t("applock_sensor_unsure"), true);
       }
       var l = loadLock();
       if (l && l.enabled && l.credId) {
@@ -532,7 +563,12 @@
           updateAppLockState();
         } catch (e) {
           apSwitch.checked = false;
-          applockMsg(t("applock_register_failed"), true);
+          /* Show the REAL error (name + message) so the failure is
+             diagnosable, not only the generic "Could not register" text. */
+          var detail = (e && e.name)
+            ? " (" + e.name + (e.message ? ": " + e.message : "") + ")"
+            : "";
+          applockMsg(t("applock_register_failed") + detail, true);
         }
       } else {
         /* Turning the lock off also needs the fingerprint. */
@@ -729,6 +765,22 @@
     if (aiBox) aiBox.style.display = "none";
     if (aiNote) aiNote.style.display = "none";
   }
+  /* Result cards: each site's favicon tile gets its own colour, hashed
+     from the site name — one glance tells the results apart. */
+  var ICON_GRADIENTS = [
+    "linear-gradient(135deg, #2563eb, #7c3aed)",
+    "linear-gradient(135deg, #0891b2, #059669)",
+    "linear-gradient(135deg, #ea580c, #dc2626)",
+    "linear-gradient(135deg, #db2777, #9333ea)",
+    "linear-gradient(135deg, #4f46e5, #0284c7)",
+    "linear-gradient(135deg, #16a34a, #65a30d)"
+  ];
+  document.querySelectorAll(".g-icon").forEach(function (el) {
+    var name = el.getAttribute("data-site") || "";
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    el.style.background = ICON_GRADIENTS[h % ICON_GRADIENTS.length];
+  });
   if (!settings.newTab) {
     document.querySelectorAll(".g-title a, .suggest-item").forEach(function (a) {
       a.removeAttribute("target");

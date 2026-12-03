@@ -22,6 +22,19 @@
   </section>
 
   <section class="panel glass">
+    <h2><span data-i18n="bulk_add">Bulk add — many URLs at once</span></h2>
+    <p class="plain"><span data-i18n="bulk_add_note">Paste one URL per line. Each one is added and crawled; the name comes from the page title (or the domain if there is none).</span></p>
+    {% if added %}<p class="notice"><span data-i18n="bulk_added">URLs added:</span> {{ added }}</p>{% endif %}
+    <form action="/admin/bulk" method="post" autocomplete="off">
+      <div class="field">
+        <label for="bulk-urls">URLs</label>
+        <textarea id="bulk-urls" name="urls" rows="6" placeholder="https://example.com&#10;https://example.org" required></textarea>
+      </div>
+      <button class="btn" type="submit"><span data-i18n="bulk_add_btn">Add all &amp; crawl</span></button>
+    </form>
+  </section>
+
+  <section class="panel glass">
     <h2><span data-i18n="your_sites">Your sites</span> ({{ sites|length }})</h2>
     {% if sites %}
       {% for s in sites %}

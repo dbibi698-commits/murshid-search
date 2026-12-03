@@ -5,13 +5,14 @@
   {% include "_searchbox.html" %}
 </div>
 
-{# Filter tabs: AI Mode | All | Sites | Pages | Newest #}
+{# Filter tabs: AI Mode | All | Sites | Pages | Newest | Web #}
 <div class="tabs-row">
   <button class="tab" id="tab-ai-mode" type="button">✨ <span data-i18n="ai_mode">AI Mode</span></button>
   <a class="tab {{ 'active' if tab == 'all' and sort == 'relevance' }}" href="/search?q={{ query|urlencode }}&amp;limit={{ limit }}&amp;sort=relevance{% if exclude %}&amp;exclude={{ exclude }}{% endif %}"><span data-i18n="tab_all">All</span></a>
   <a class="tab {{ 'active' if tab == 'site' }}" href="/search?q={{ query|urlencode }}&amp;limit={{ limit }}&amp;sort={{ sort }}&amp;filter=site{% if exclude %}&amp;exclude={{ exclude }}{% endif %}"><span data-i18n="tab_sites">Sites</span></a>
   <a class="tab {{ 'active' if tab == 'page' }}" href="/search?q={{ query|urlencode }}&amp;limit={{ limit }}&amp;sort={{ sort }}&amp;filter=page{% if exclude %}&amp;exclude={{ exclude }}{% endif %}"><span data-i18n="tab_pages">Pages</span></a>
   <a class="tab {{ 'active' if sort == 'newest' }}" href="/search?q={{ query|urlencode }}&amp;limit={{ limit }}&amp;sort=newest{% if exclude %}&amp;exclude={{ exclude }}{% endif %}"><span data-i18n="sort_newest">Newest first</span></a>
+  <a class="tab {{ 'active' if tab == 'web' }}" href="/search?q={{ query|urlencode }}&amp;limit={{ limit }}&amp;sort={{ sort }}&amp;filter=web">🌐 <span data-i18n="tab_web">Web</span></a>
 </div>
 
 <main class="results">
@@ -26,7 +27,11 @@
 
   {% if ai_text %}
   <section class="ai-box glass" id="ai-box">
+    {% if ai_general %}
+    <h3>✨ <span data-i18n="ai_answer">AI Answer</span> <span data-i18n="ai_general_label">— Index-e kichu paini — AI bolche:</span></h3>
+    {% else %}
     <h3>✨ AI Answer <span data-i18n="ai_only">— only from the indexed sites</span></h3>
+    {% endif %}
     <p>{{ ai_text }}</p>
   </section>
   {% elif ai_note %}
@@ -36,6 +41,9 @@
   {% if not query %}
   <div class="empty-msg"><span data-i18n="type_to_search">Type something to search — even a few letters are enough.</span><br>
   <span data-i18n="looks_through">Murshid Search looks through the sites you added, nothing else.</span></div>
+  {% elif web_unconfigured %}
+  <div class="empty-msg"><span data-i18n="web_not_setup">Google Web search is not set up yet — add the Programmable Search Engine ID on the server to turn it on.</span><br>
+  <span data-i18n="try_index_instead">Meanwhile, the All tab searches your own index.</span></div>
   {% elif results %}
   <p class="result-count">{{ results|length }} <span data-i18n="results_for">results for</span> “{{ corrected_query or query }}”{% if from_image %} <span data-i18n="from_image">— searched with your image</span>{% endif %}</p>
   {% for r in results %}
@@ -44,7 +52,7 @@
       <span class="g-icon" data-site="{{ r.title }}">{{ r.title[0] }}</span>
       <span class="g-site-text">
         <span class="g-site-name">{{ r.title }}</span>
-        <span class="g-url">{{ r.url }}</span>
+        <span class="g-url">{{ r.url.replace('https://', '').replace('http://', '').replace('www.', '', 1) }}</span>
       </span>
     </div>
     <div class="g-title"><a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a></div>
@@ -53,6 +61,7 @@
   {% endfor %}
   {% else %}
   <div class="empty-msg"><span data-i18n="no_results">No results found for</span> <b>“{{ query }}”</b>.<br>
+  {% if ai_general %}<span data-i18n="no_results_index">No results in your index — add the site in Admin to search it next time.</span><br>{% endif %}
   <span data-i18n="try_fewer">Try fewer words, or add the site from</span> <a href="/admin" data-i18n="nav_admin">Admin</a>.</div>
   {% endif %}
 </main>

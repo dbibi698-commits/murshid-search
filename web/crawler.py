@@ -1,10 +1,11 @@
 """Murshid Search — the crawler.
 
 Polite, small, own code: fetches only pages on the seed URL's own host,
-max 50 pages per site, max depth 2, 1 second between requests, 10 second
-timeout per request (one retry at 30s if a wake-up-slow host times out),
-respects robots.txt, skips non-HTML and binary URLs.
-Runs in a background thread so the UI never freezes.
+max 50 pages per site by default (seed sites may pass a lower cap),
+max depth 2, 1 second between requests, 10 second timeout per request
+(one retry at 30s if a wake-up-slow host times out), respects robots.txt,
+skips non-HTML and binary URLs.
+Runs in background threads so the UI never freezes.
 """
 
 import re
@@ -82,20 +83,20 @@ def _extract_text(soup):
     return text[:20000]
 
 
-def crawl_site(engine, site_id, seed_url):
+def crawl_site(engine, site_id, seed_url, max_pages=MAX_PAGES_PER_SITE):
     """Crawl one site in this thread. Updates the site's progress as it goes."""
     with _active_lock:
         if site_id in _active:
             return
         _active[site_id] = True
     try:
-        _crawl(engine, site_id, seed_url)
+        _crawl(engine, site_id, seed_url, max_pages)
     finally:
         with _active_lock:
             _active.pop(site_id, None)
 
 
-def _crawl(engine, site_id, seed_url):
+def _crawl(engine, site_id, seed_url, max_pages):
     seed = normalize_url(seed_url)
     if not seed:
         engine.set_site_status(site_id, "error")
@@ -111,7 +112,7 @@ def _crawl(engine, site_id, seed_url):
     visited = set()
     indexed = 0
     try:
-        while queue and indexed < MAX_PAGES_PER_SITE:
+        while queue and indexed < max_pages:
             url, depth = queue.pop(0)
             if url in visited:
                 continue
@@ -160,9 +161,10 @@ def _crawl(engine, site_id, seed_url):
         )
 
 
-def start_crawl(engine, site_id, seed_url):
+def start_crawl(engine, site_id, seed_url, max_pages=MAX_PAGES_PER_SITE):
     t = threading.Thread(
-        target=crawl_site, args=(engine, site_id, seed_url), daemon=True
+        target=crawl_site, args=(engine, site_id, seed_url, max_pages),
+        daemon=True
     )
     t.start()
     return t
