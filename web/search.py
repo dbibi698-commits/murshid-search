@@ -13,6 +13,7 @@ per search (the visitor's own choice, passed in by the caller).
 """
 
 import difflib
+import os
 import re
 import sqlite3
 import threading
@@ -71,9 +72,38 @@ class SearchEngine:
     def __init__(self, db_path):
         self.db_path = db_path
         self._write_lock = threading.RLock()
-        with self._connect() as conn:
-            conn.executescript(SCHEMA)
-            conn.execute("PRAGMA journal_mode=WAL")
+        try:
+            with self._connect() as conn:
+                conn.executescript(SCHEMA)
+                conn.execute("PRAGMA journal_mode=WAL")
+                # A corrupt database still opens but fails on read, so
+                # verify integrity on every boot. "ok" = healthy.
+                row = conn.execute("PRAGMA integrity_check").fetchone()
+                if row is None or (row[0] or "").strip().lower() != "ok":
+                    raise sqlite3.DatabaseError(
+                        "integrity_check failed: %s"
+                        % (row[0] if row else "no result")
+                    )
+        except sqlite3.DatabaseError:
+            self._rebuild_corrupt_db()
+            with self._connect() as conn:
+                conn.executescript(SCHEMA)
+                conn.execute("PRAGMA journal_mode=WAL")
+
+    def _rebuild_corrupt_db(self):
+        """Delete a corrupt database so the app can start fresh.
+
+        Only called when the startup integrity check actually fails —
+        a healthy database is never touched.
+        """
+        print("DB corrupt — rebuilding fresh index", flush=True)
+        for suffix in ("", "-shm", "-wal", "-journal"):
+            try:
+                os.remove(self.db_path + suffix)
+            except FileNotFoundError:
+                pass
+            except OSError:
+                pass
 
     def _connect(self):
         conn = sqlite3.connect(self.db_path, timeout=30)
