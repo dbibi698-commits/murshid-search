@@ -12,17 +12,8 @@
   <a class="logo top-logo" href="/">Murshid Search</a>
   <button class="icon-btn" id="bell-btn" type="button" title="Activity">🔔<span class="bell-badge" id="bell-badge" style="display:none">0</span></button>
   <div class="menu-drop glass" id="menu-drop">
-    <a href="/admin" data-i18n="nav_admin">Admin</a>
     <a href="/settings" data-i18n="nav_settings">Settings</a>
     <a href="/policy" data-i18n="nav_policy">Policy</a>
-    <div class="menu-row">
-      <span data-i18n="language">Language</span>
-      <select class="lang-select" id="lang-select" title="Language" aria-label="Language">
-        <option value="en">English</option>
-        <option value="bn">বাংলা</option>
-        <option value="hi">हिन्दी</option>
-      </select>
-    </div>
     <div class="menu-row">
       <span data-i18n="theme">Theme</span>
       <button class="icon-btn" id="theme-toggle" type="button" title="Dark / Light mode">🌙</button>
@@ -53,6 +44,20 @@
     <button class="btn" id="lock-unlock-btn" type="button"><span data-i18n="lock_btn">Use fingerprint</span></button>
     <p class="lock-err" id="lock-error" style="display:none"></p>
   </div>
+</div>
+{# Opened-page view: when a result link is tapped, the page opens
+   full-screen here (no search box) with a × close button on top.
+   Tapping × closes the view and goes back to the results. Filled
+   by JS; the "Open in new tab" link is the escape hatch for pages
+   that refuse to load inside a frame. #}
+<div id="page-viewer" hidden>
+  <div class="viewer-bar">
+    <button class="viewer-close" id="viewer-close" type="button" title="Close" aria-label="Close">✕</button>
+    <span class="viewer-title" id="viewer-title"></span>
+    <a class="viewer-open" id="viewer-open" href="#" target="_blank" rel="noopener"><span data-i18n="open_new_tab">Open in new tab</span> ↗</a>
+  </div>
+  <p class="viewer-hint" id="viewer-hint"><span data-i18n="viewer_hint">If the page stays blank, the site does not allow framing — use “Open in new tab”.</span></p>
+  <iframe id="viewer-frame" title="Opened page" sandbox="allow-scripts allow-forms allow-popups"></iframe>
 </div>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 </body>

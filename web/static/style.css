@@ -130,16 +130,15 @@ a:hover { text-decoration: underline; }
   box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.25), var(--shadow-lg);
 }
 .search-box .search-icon { font-size: 19px; color: var(--muted); flex: none; }
+.search-box input[type="search"],
 .search-box input[type="text"] {
   flex: 1; min-width: 0; border: none; outline: none; background: transparent;
   font-size: 17px; color: var(--text); padding: 10px 4px;
+  -webkit-appearance: none; appearance: none;
 }
+.search-box input[type="search"]::-webkit-search-cancel-button { display: none; }
+.search-box input[type="search"]::placeholder,
 .search-box input[type="text"]::placeholder { color: var(--muted); }
-.search-box select.lang {
-  border: none; background: transparent;
-  color: var(--muted); border-radius: 999px; padding: 6px 2px;
-  font-size: 12px; cursor: pointer; flex: none; max-width: 78px;
-}
 .mic-btn, .cam-btn {
   border: none; background: transparent; font-size: 20px; cursor: pointer;
   width: 40px; height: 40px; border-radius: 50%; flex: none;
@@ -184,9 +183,14 @@ a:hover { text-decoration: underline; }
 .suggest-item .s-title { font-weight: 700; font-size: 15px; color: var(--text); }
 .suggest-item .s-url { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ---------- compact search bar (results page) ---------- */
+/* ---------- compact search bar (results page): pinned on top ALWAYS ---------- */
 .results-bar {
-  max-width: 720px; margin: 8px auto 0; padding: 0 16px;
+  position: sticky; top: 0; z-index: 80;
+  margin: 0; padding: 10px 16px 12px;
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid var(--glass-border);
 }
 .results-bar .search-wrap { max-width: 720px; }
 
@@ -467,3 +471,115 @@ body { padding-bottom: 96px; }
 #black-cover {
   position: fixed; inset: 0; z-index: 250; background: #000; display: none;
 }
+
+/* ================================================================
+   UX overhaul — attractive + instant + full-screen (2026-12-03)
+   Signature search box, aurora backdrop, live results, page viewer.
+   ================================================================ */
+
+/* ---------- aurora backdrop: slow drifting colour, tasteful ---------- */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(600px 300px at 15% 8%, rgba(96, 165, 250, 0.28), transparent 60%),
+    radial-gradient(520px 320px at 85% 18%, rgba(216, 180, 254, 0.24), transparent 60%),
+    radial-gradient(720px 420px at 50% 105%, rgba(244, 114, 182, 0.18), transparent 60%);
+  animation: aurora 18s ease-in-out infinite alternate;
+}
+@keyframes aurora {
+  from { transform: translateY(0) scale(1); opacity: 0.85; }
+  to { transform: translateY(-24px) scale(1.05); opacity: 1; }
+}
+
+/* ---------- signature search box: bigger, unmistakable ---------- */
+.hero .search-wrap { max-width: 720px; }
+.hero .search-box { padding: 8px 10px 8px 10px; }
+.hero .search-box input[type="search"] { font-size: 19px; padding: 14px 4px; }
+/* "M" emblem — the box's signature mark */
+.search-emblem {
+  flex: none; width: 38px; height: 38px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 800; color: #fff;
+  background: linear-gradient(135deg, #2563eb, #7c3aed, #db2777);
+  box-shadow: 0 2px 10px rgba(124, 58, 237, 0.4);
+}
+/* Clear (×) button inside the box */
+.clear-btn {
+  border: none; background: var(--accent-soft); color: var(--muted);
+  width: 28px; height: 28px; border-radius: 50%; flex: none;
+  font-size: 13px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.clear-btn:hover { background: rgba(220, 38, 38, 0.15); color: var(--danger); }
+/* Camera button: UNIQUELY styled — a gradient square tile, clearly
+   different from the round, plain mic button next to it. */
+.cam-btn {
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f59e0b, #db2777);
+  color: #fff; width: 42px; height: 42px;
+  box-shadow: 0 2px 10px rgba(219, 39, 119, 0.35);
+}
+.cam-btn:hover {
+  background: linear-gradient(135deg, #f59e0b, #db2777);
+  transform: scale(1.06) rotate(-3deg);
+}
+/* Mic stays a plain round glass button — the clear voice option. */
+.mic-btn { background: transparent; }
+
+/* ---------- instant search: live results take the full screen ---------- */
+.live-results { max-width: 720px; margin: 22px auto 40px; padding: 0 16px; }
+.live-results[hidden] { display: none; }
+/* While typing on the home page the box stays pinned on top; only the
+   feed, pills and logo below it step aside for the live results. */
+body.live-searching .home-feed .big-logo,
+body.live-searching .home-feed .pills-row,
+body.live-searching .home-feed .index-line,
+body.live-searching .home-feed .tagline,
+body.live-searching .home-feed .privacy-line,
+body.live-searching .home-feed .feed { display: none; }
+body.live-searching .hero { padding-top: 14px; }
+body.live-searching .live-results { animation: fadeSlide 0.3s ease both; }
+
+/* ---------- Web tab fallback widget ---------- */
+.web-widget { padding: 18px 20px; margin-bottom: 18px; }
+.web-widget .gcse-search { background: transparent; }
+
+/* ---------- opened-page viewer: full screen, no search box, × on top ---------- */
+#page-viewer {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; flex-direction: column;
+  background: var(--bg1);
+}
+#page-viewer[hidden] { display: none; }
+.viewer-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; flex: none;
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid var(--glass-border);
+}
+.viewer-close {
+  flex: none; width: 38px; height: 38px; border-radius: 50%;
+  border: none; cursor: pointer; font-size: 17px; font-weight: 800;
+  color: #fff; background: linear-gradient(135deg, #2563eb, #7c3aed);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease;
+}
+.viewer-close:hover { transform: scale(1.08); }
+.viewer-title {
+  flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; font-weight: 700; font-size: 14px;
+}
+.viewer-open { flex: none; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.viewer-hint {
+  margin: 0; padding: 8px 16px; flex: none;
+  font-size: 12px; color: var(--muted);
+  background: var(--glass);
+  border-bottom: 1px solid var(--glass-border);
+}
+#viewer-frame { flex: 1; border: none; width: 100%; background: #fff; }
+body.viewing-page { overflow: hidden; }
+
+/* ---------- You / Settings: full-screen page, not a small panel ---------- */
+.page { max-width: 860px; }

@@ -43,11 +43,20 @@ DB_PATH = os.environ.get("SEARCH_DB_PATH") or os.path.join(BASE_DIR, "index.db")
 
 # Google Programmable Search — the optional "Web" tab. The engine id
 # (cx) and the API key come from the environment, never from a file.
-# Without them the Web tab shows a plain "not set up yet" message and
-# everything else keeps working. Free tier: 100 searches/day.
+# Free tier: 100 searches/day. When the JSON API is unusable for any
+# reason (no key/cx, 403, timeout), the Web tab falls back to Google's
+# free cse.js widget, which needs only the public engine id (cx) —
+# GOOGLE_CSE_WIDGET_CX below is a public search-engine ID, not a secret.
 GOOGLE_CSE_CX = os.environ.get("GOOGLE_CSE_CX")
 GOOGLE_CSE_API_KEY = os.environ.get("GOOGLE_CSE_API_KEY")
 GOOGLE_CSE_URL = "https://www.googleapis.com/customsearch/v1"
+GOOGLE_CSE_WIDGET_CX = "412f83202f71b4940"
+
+# Admin API (for a separate admin service): shared secret from the
+# environment. Unset = every /api/admin/* returns 503. The key is
+# never logged anywhere. The guard itself is registered just after
+# the Flask app is created below (it needs `app` to exist).
+ADMIN_API_KEY = os.environ.get("ADMIN_API_KEY")
 
 
 def google_web_search(query, limit=10):
@@ -330,6 +339,16 @@ app.config["MAX_CONTENT_LENGTH"] = 6 * 1024 * 1024  # image (5 MB) + overhead
 app.config["JSON_AS_ASCII"] = False
 engine = SearchEngine(DB_PATH)
 
+
+@app.before_request
+def _guard_admin_api():
+    """Shared-secret guard for /api/admin/* only. Never logs the key."""
+    if request.path.startswith("/api/admin/"):
+        if not ADMIN_API_KEY:
+            return jsonify({"error": "admin api not configured"}), 503
+        if request.headers.get("X-Admin-Key") != ADMIN_API_KEY:
+            return jsonify({"error": "unauthorized"}), 401
+
 _seed_lock = threading.Lock()
 _seeded = False
 
@@ -385,11 +404,9 @@ def home():
                            ai_on=ai_features.key_is_set())
 
 
-@app.route("/search")
-def search_page():
+def _parse_search_args():
+    """Shared query parsing for /search, /api/search and /api/ai."""
     query = (request.args.get("q") or "").strip()
-    # Visitor's search settings, passed in the URL by the search form:
-    # results per page (10/20/50), sort, excluded site ids.
     try:
         limit = int(request.args.get("limit", "20"))
     except ValueError:
@@ -404,75 +421,123 @@ def search_page():
     tab = request.args.get("filter", "all")
     if tab not in ("all", "site", "page", "web"):
         tab = "all"
-    results = []
+    return query, limit, sort, exclude, tab
+
+
+def _run_index_search(query, tab, limit, sort, exclude):
+    """Index search only (no AI). Returns {results, corrected_query}."""
+    results = engine.search(query, limit=limit,
+                            exclude_site_ids=exclude, sort=sort)
+    if tab == "site":
+        results = [r for r in results if r.get("kind") == "site"]
+    elif tab == "page":
+        results = [r for r in results if r.get("kind") != "site"]
     corrected_query = None
-    ai_text = None
-    ai_note = None
-    ai_general = False
-    web_unconfigured = False
-    if query and tab == "web":
-        # Web tab: Google Programmable Search (needs cx + API key).
-        web_results, web_error = google_web_search(query, limit)
-        if web_results is None:
-            web_unconfigured = True
-        elif web_error:
-            ai_note = web_error
-        else:
-            results = web_results
-            ai_note = "Web results from Google."
-    if query and tab != "web":
-        # Greetings / small talk get a friendly reply (local, no key
-        # needed) — never "index-e paini" for a hello.
-        greet = ai_features.greeting_reply(query)
-        results = engine.search(query, limit=limit,
+    if not results:
+        # Did-you-mean: try the closest indexed words.
+        corrected_query = engine.suggest_correction(query)
+        if corrected_query:
+            alt = engine.search(corrected_query, limit=limit,
                                 exclude_site_ids=exclude, sort=sort)
-        if tab == "site":
-            results = [r for r in results if r.get("kind") == "site"]
-        elif tab == "page":
-            results = [r for r in results if r.get("kind") != "site"]
-        if not results:
-            # Did-you-mean: try the closest indexed words.
-            corrected_query = engine.suggest_correction(query)
-            if corrected_query:
-                alt = engine.search(corrected_query, limit=limit,
-                                    exclude_site_ids=exclude, sort=sort)
-                if tab == "site":
-                    alt = [r for r in alt if r.get("kind") == "site"]
-                elif tab == "page":
-                    alt = [r for r in alt if r.get("kind") != "site"]
-                if alt:
-                    results = alt
-                else:
-                    corrected_query = None
-        if greet:
-            ai_text = greet
-        elif ai_features.key_is_set():
-            if results:
-                # Tier 1: index HAS matches — AI answers grounded ONLY
-                # in the index snippets, on top; results below.
-                ai_text = ai_features.ai_answer(query, results[:5])
-                if ai_text is None:
-                    ai_note = "AI Answer is unavailable right now."
+            if tab == "site":
+                alt = [r for r in alt if r.get("kind") == "site"]
+            elif tab == "page":
+                alt = [r for r in alt if r.get("kind") != "site"]
+            if alt:
+                results = alt
             else:
-                # Tier 2: index has NOTHING — AI Mode: the AI answers
-                # from its own general knowledge, clearly labelled.
-                general = ai_features.ai_answer_general(query)
-                if general:
-                    ai_text = general
-                    ai_general = True
-                else:
-                    ai_note = "AI Answer is unavailable right now."
+                corrected_query = None
+    return {"results": results, "corrected_query": corrected_query}
+
+
+def _run_ai(query, results):
+    """AI Answer for a query + its index results.
+
+    Returns {ai_text, ai_general, ai_note}. Greetings / small talk get
+    a friendly reply (local, no key needed) — never "index-e paini"
+    for a hello. Tier 1: index HAS matches — grounded in snippets.
+    Tier 2: index has NOTHING — general knowledge, clearly labelled.
+    """
+    greet = ai_features.greeting_reply(query)
+    if greet:
+        return {"ai_text": greet, "ai_general": False, "ai_note": None}
+    if not ai_features.key_is_set():
+        return {"ai_text": None, "ai_general": False,
+                "ai_note": "AI Answer needs the AI key — text search works without it."}
+    if results:
+        ai_text = ai_features.ai_answer(query, results[:5])
+        if ai_text is None:
+            return {"ai_text": None, "ai_general": False,
+                    "ai_note": "AI Answer is unavailable right now."}
+        return {"ai_text": ai_text, "ai_general": False, "ai_note": None}
+    general = ai_features.ai_answer_general(query)
+    if general:
+        return {"ai_text": general, "ai_general": True, "ai_note": None}
+    return {"ai_text": None, "ai_general": False,
+            "ai_note": "AI Answer is unavailable right now."}
+
+
+def _do_search(query, tab, limit, sort, exclude):
+    """Full search for the results page: index + AI, or the Web tab.
+
+    Web tab: the JSON API is primary (unique cards). If it is unusable
+    for any reason — not configured, 403, timeout — web_fallback is set
+    and the page renders Google's free cse.js widget instead, so real
+    Google results still appear and the tab never shows an empty/error
+    state because of the API.
+    """
+    out = {"results": [], "corrected_query": None, "ai_text": None,
+           "ai_note": None, "ai_general": False,
+           "web_unconfigured": False, "web_fallback": False}
+    if not query:
+        return out
+    if tab == "web":
+        web_results, web_error = google_web_search(query, limit)
+        if web_results is None or web_error:
+            out["web_fallback"] = True
+            out["ai_note"] = "Web results from Google."
         else:
-            ai_note = "AI Answer needs the AI key — text search works without it."
+            out["results"] = web_results
+            out["ai_note"] = "Web results from Google."
+        return out
+    found = _run_index_search(query, tab, limit, sort, exclude)
+    out.update(found)
+    out.update(_run_ai(query, out["results"]))
+    return out
+
+
+@app.route("/search")
+def search_page():
+    query, limit, sort, exclude, tab = _parse_search_args()
+    out = _do_search(query, tab, limit, sort, exclude)
     return render_template(
-        "results.html", query=query, results=results,
-        ai_text=ai_text, ai_note=ai_note, ai_general=ai_general,
-        web_unconfigured=web_unconfigured,
+        "results.html", query=query, results=out["results"],
+        ai_text=out["ai_text"], ai_note=out["ai_note"],
+        ai_general=out["ai_general"],
+        web_unconfigured=out["web_unconfigured"],
+        web_fallback=out["web_fallback"],
+        google_cx=GOOGLE_CSE_WIDGET_CX,
         ai_on=ai_features.key_is_set(),
         from_image=request.args.get("from") == "image",
         tab=tab, sort=sort, limit=limit, exclude=",".join(exclude),
-        corrected_query=corrected_query,
+        corrected_query=out["corrected_query"],
     )
+
+
+def _bulk_add_urls(urls):
+    """Shared by the /admin/bulk form and the /api/admin/bulk API:
+    add each URL (domain name first, title refreshed from the page in
+    the background) and start its crawl. Returns [(site_id, url)]."""
+    added = []
+    for url in urls:
+        site_id, _created = engine.add_site(url, _default_name(url))
+        start_crawl(engine, site_id, url)
+        added.append((site_id, url))
+    if urls:
+        t = threading.Thread(target=_refresh_titles, args=(urls,),
+                             daemon=True)
+        t.start()
+    return added
 
 
 @app.route("/admin/bulk", methods=["POST"])
@@ -488,13 +553,7 @@ def admin_bulk():
         if url and url not in seen:
             seen.add(url)
             urls.append(url)
-    for url in urls:
-        site_id, _created = engine.add_site(url, _default_name(url))
-        start_crawl(engine, site_id, url)
-    if urls:
-        t = threading.Thread(target=_refresh_titles, args=(urls,),
-                             daemon=True)
-        t.start()
+    _bulk_add_urls(urls)
     return redirect(url_for("admin", added=len(urls)))
 
 
@@ -598,6 +657,48 @@ def api_suggest():
     return jsonify(engine.suggest(q, exclude_site_ids=exclude))
 
 
+@app.route("/api/search")
+def api_search():
+    """Instant search (live, no page reload): results only, no AI —
+    fast by design. The AI box is fetched separately via /api/ai so a
+    slow AI call never holds the results back."""
+    from urllib.parse import quote as _quote
+    query, limit, sort, exclude, tab = _parse_search_args()
+    if not query:
+        return jsonify({"query": "", "results": [], "corrected_query": None,
+                        "web_fallback": False, "tab": tab})
+    if tab == "web":
+        web_results, web_error = google_web_search(query, limit)
+        if web_results is None or web_error:
+            return jsonify({
+                "query": query, "results": [], "corrected_query": None,
+                "web_fallback": True, "tab": tab,
+                "web_url": "/search?q=" + _quote(query) + "&filter=web",
+            })
+        return jsonify({"query": query, "results": web_results,
+                        "corrected_query": None, "web_fallback": False,
+                        "tab": tab})
+    found = _run_index_search(query, tab, limit, sort, exclude)
+    return jsonify({"query": query, "results": found["results"],
+                    "corrected_query": found["corrected_query"],
+                    "web_fallback": False, "tab": tab})
+
+
+@app.route("/api/ai")
+def api_ai():
+    """AI Answer for the live search (fetched in parallel with
+    /api/search so it appears when ready, above the results)."""
+    query, limit, sort, exclude, tab = _parse_search_args()
+    if not query:
+        return jsonify({"ai_text": None, "ai_general": False,
+                        "ai_note": None})
+    if tab == "web":
+        return jsonify({"ai_text": None, "ai_general": False,
+                        "ai_note": "Web results from Google."})
+    found = _run_index_search(query, tab, limit, sort, exclude)
+    return jsonify(_run_ai(query, found["results"]))
+
+
 @app.route("/api/stats")
 def api_stats():
     return jsonify(engine.stats())
@@ -654,6 +755,92 @@ def api_recrawl(site_id):
         conn.execute("DELETE FROM pages WHERE site_id = ?", (site_id,))
     start_crawl(engine, site_id, site["url"])
     return jsonify({"ok": True, "status": "crawling"})
+
+
+# -- Admin API (for a separate admin service) ---------------------------
+# Guarded by _guard_admin_api above: ADMIN_API_KEY unset -> 503 for
+# every /api/admin/*; wrong X-Admin-Key header -> 401. Reuses the
+# existing engine methods — no new storage, no history logging.
+@app.route("/api/admin/stats")
+def api_admin_stats():
+    return jsonify(engine.stats())
+
+
+@app.route("/api/admin/sites")
+def api_admin_sites():
+    out = []
+    for s in engine.get_sites():
+        out.append({
+            "id": s["id"], "url": s["url"], "name": s["name"],
+            "status": s["status"],
+            "pages_indexed": s.get("page_count", 0),
+            "created_at": s.get("created_at"),
+            "last_crawled": s.get("last_crawled"),
+        })
+    return jsonify(out)
+
+
+@app.route("/api/admin/add", methods=["POST"])
+def api_admin_add():
+    body = request.get_json(silent=True) or {}
+    url = normalize_url(body.get("url", ""))
+    name = (body.get("name", "") or "").strip()
+    if not url:
+        return jsonify({"error": "URL is required"}), 400
+    if not name:
+        name = _default_name(url)
+    site_id, created = engine.add_site(url, name)
+    start_crawl(engine, site_id, url)
+    threading.Thread(target=_refresh_titles, args=([url],),
+                     daemon=True).start()
+    return jsonify({"site_id": site_id, "url": url, "name": name,
+                    "created": created, "status": "crawling"})
+
+
+@app.route("/api/admin/bulk", methods=["POST"])
+def api_admin_bulk():
+    body = request.get_json(silent=True) or {}
+    raw = body.get("urls") or []
+    urls = []
+    seen = set()
+    for line in raw:
+        url = normalize_url(str(line))
+        if url and url not in seen:
+            seen.add(url)
+            urls.append(url)
+    added = _bulk_add_urls(urls)
+    return jsonify({"added": len(added),
+                    "site_ids": [sid for sid, _u in added]})
+
+
+@app.route("/api/admin/recrawl", methods=["POST"])
+def api_admin_recrawl():
+    body = request.get_json(silent=True) or {}
+    try:
+        site_id = int(body.get("id"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "id is required"}), 400
+    site = engine.get_site(site_id)
+    if not site:
+        return jsonify({"error": "site not found"}), 404
+    engine.set_site_status(site_id, "pending", 0)
+    with engine._write_lock, engine._connect() as conn:
+        conn.execute("DELETE FROM pages WHERE site_id = ?", (site_id,))
+    start_crawl(engine, site_id, site["url"])
+    return jsonify({"ok": True, "status": "crawling"})
+
+
+@app.route("/api/admin/delete", methods=["POST"])
+def api_admin_delete():
+    body = request.get_json(silent=True) or {}
+    try:
+        site_id = int(body.get("id"))
+    except (TypeError, ValueError):
+        return jsonify({"error": "id is required"}), 400
+    if not engine.get_site(site_id):
+        return jsonify({"error": "site not found"}), 404
+    engine.delete_site(site_id)
+    return jsonify({"ok": True})
 
 
 @app.route("/health")

@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block body_class %}home{% endblock %}
 {% block content %}
-<main class="home-feed">
+<main class="home-feed" id="home-main">
   <section class="hero">
-    <h1 class="big-logo">Murshid Search</h1>
     {% include "_searchbox.html" %}
+    <h1 class="big-logo">Murshid Search</h1>
     {% if error == "image_key" %}
     <div class="notice err" style="max-width:640px;margin:14px auto 0;text-align:left">
       Image search needs the AI key — set GEMINI_API_KEY on the server.
@@ -27,9 +27,9 @@
     <button class="pill glass" id="lens-pill" type="button" title="Search by image">📷</button>
   </div>
 
-  <p class="index-line">📚 <span data-i18n="your_index">Your index</span>: <span id="stat-sites">–</span> <span data-i18n="sites_word">sites</span> · <span id="stat-pages">–</span> <span data-i18n="pages_word">pages</span> · <a href="/admin" data-i18n="add_site_short">Add a site</a></p>
+  <p class="index-line">📚 <span data-i18n="your_index">Your index</span>: <span id="stat-sites">–</span> <span data-i18n="sites_word">sites</span> · <span id="stat-pages">–</span> <span data-i18n="pages_word">pages</span></p>
 
-  <p class="tagline"><span data-i18n="tagline_a">Searches only the sites you added — add any site from</span> <a href="/admin" data-i18n="nav_admin">Admin</a><span data-i18n="tagline_b">.</span></p>
+  <p class="tagline"><span data-i18n="tagline_a">Searches only the sites you added.</span></p>
   <p class="privacy-line"><span data-i18n="privacy_line">No history is saved — your searches are never stored anywhere.</span></p>
 
   <section class="feed">
@@ -39,4 +39,8 @@
     </div>
   </section>
 </main>
+
+{# Instant-search live results: full-screen view that takes over the
+   home page while typing (the box stays pinned on top). Filled by JS. #}
+<section class="live-results" id="live-results" hidden></section>
 {% endblock %}

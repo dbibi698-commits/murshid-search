@@ -16,16 +16,16 @@
       nav_admin: "Admin", nav_settings: "Settings", nav_policy: "Policy",
       footer: "Murshid Search — your own small search engine. It searches only the sites you added.",
       search_ph: "Search your sites…", listening: "Listening…",
-      tagline_a: "Searches only the sites you added — add any site from", tagline_b: ".",
+      tagline_a: "Searches only the sites you added.", tagline_b: "",
       privacy_line: "No history is saved — your searches are never stored anywhere.",
       ai_only: "— only from the indexed sites",
       ai_answer: "AI Answer",
       ai_general_label: "— Index-e kichu paini — AI bolche:",
-      no_results_index: "No results in your index — add the site in Admin to search it next time.",
+      no_results_index: "No results in your index.",
       type_to_search: "Type something to search — even a few letters are enough.",
       looks_through: "Murshid Search looks through the sites you added, nothing else.",
       results_for: "results for", from_image: "— searched with your image",
-      no_results: "No results found for", try_fewer: "Try fewer words, or add the site from",
+      no_results: "No results found for", try_fewer: "Try fewer words.",
       results_for_q: "These are results for", search_instead: "Search instead for",
       tab_all: "All", tab_sites: "Sites", tab_pages: "Pages", tab_web: "Web",
       web_not_setup: "Google Web search is not set up yet — add the Programmable Search Engine ID on the server to turn it on.",
@@ -40,11 +40,11 @@
       bulk_add: "Bulk add — many URLs at once",
       bulk_add_note: "Paste one URL per line. Each one is added and crawled; the name comes from the page title (or the domain if there is none).",
       bulk_added: "URLs added:", bulk_add_btn: "Add all & crawl",
-      settings_note: "Your theme and language choices are saved only in your own browser. Nothing about you is sent to the server.",
+      settings_note: "Your theme choice is saved only in your own browser. Nothing about you is sent to the server.",
       theme: "Theme", light: "☀️ Light", dark: "🌙 Dark", language: "Language",
       about: "About",
-      about_a: "Murshid Search is your own small search engine. It searches only the sites you added from",
-      about_b: ". No sign-in is needed — search works fully without any account, and sign-in is never forced.",
+      about_a: "Murshid Search is your own small search engine. It searches only the sites you added.",
+      about_b: " No sign-in is needed — search works fully without any account, and sign-in is never forced.",
       policy_title: "Privacy Policy",
       policy_intro_a: "Murshid Search is a small personal search engine. It is built on one simple rule:",
       policy_intro_b: "your searches are yours, and yours alone.",
@@ -83,22 +83,24 @@
       lock_note: "Only the registered finger unlocks this area.",
       lock_btn: "Use fingerprint",
       lock_failed: "Fingerprint did not match — try again.",
-      lock_cancelled: "Fingerprint check was cancelled."
+      lock_cancelled: "Fingerprint check was cancelled.",
+      open_new_tab: "Open in new tab",
+      viewer_hint: "If the page stays blank, the site does not allow framing — use “Open in new tab”."
     },
     bn: {
       nav_admin: "অ্যাডমিন", nav_settings: "সেটিংস", nav_policy: "নীতিমালা",
       footer: "Murshid Search — তোমার নিজের ছোট সার্চ ইঞ্জিন। এটি শুধু তোমার যোগ করা সাইটগুলোই খোঁজে।",
       search_ph: "তোমার সাইটগুলো খুঁজুন…", listening: "শুনছি…",
-      tagline_a: "শুধু তোমার যোগ করা সাইটগুলোই খোঁজে —", tagline_b: " থেকে যেকোনো সাইট যোগ করো।",
+      tagline_a: "শুধু তোমার যোগ করা সাইটগুলোই খোঁজে।", tagline_b: "",
       privacy_line: "কোনো ইতিহাস সংরক্ষণ করা হয় না — তোমার খোঁজ কখনও কোথাও সংরক্ষিত হয় না।",
       ai_only: "— শুধু ইনডেক্স করা সাইটগুলো থেকে",
       ai_answer: "AI উত্তর",
       ai_general_label: "— ইনডেক্সে কিছু পাইনি — AI বলছে:",
-      no_results_index: "তোমার ইনডেক্সে কোনো ফলাফল নেই — পরের বার খুঁজতে Admin থেকে সাইটটি যোগ করো।",
+      no_results_index: "তোমার ইনডেক্সে কোনো ফলাফল নেই।",
       type_to_search: "খুঁজতে কিছু লেখো — কয়েকটা অক্ষরই যথেষ্ট।",
       looks_through: "Murshid Search শুধু তোমার যোগ করা সাইটগুলোই দেখে, আর কিছু নয়।",
       results_for: "টি ফলাফল", from_image: "— তোমার ছবি দিয়ে খোঁজা হয়েছে",
-      no_results: "কোনো ফলাফল পাওয়া যায়নি", try_fewer: "কম শব্দে চেষ্টা করো, বা সাইট যোগ করো",
+      no_results: "কোনো ফলাফল পাওয়া যায়নি", try_fewer: "কম শব্দে চেষ্টা করো",
       results_for_q: "এর ফলাফল দেখানো হচ্ছে", search_instead: "এর বদলে খোঁজো",
       tab_all: "সব", tab_sites: "সাইট", tab_pages: "পেজ", tab_web: "ওয়েব",
       web_not_setup: "Google Web search এখনো চালু হয়নি — সার্ভারে Programmable Search Engine ID দিলে চালু হবে।",
@@ -113,11 +115,11 @@
       bulk_add: "বাল্ক অ্যাড — একসাথে অনেক URL",
       bulk_add_note: "প্রতি লাইনে একটি URL পেস্ট করো। প্রতিটি যোগ করে ক্রল করা হবে; নাম আসবে পেজের শিরোনাম থেকে (না থাকলে ডোমেইন থেকে)।",
       bulk_added: "URL যোগ করা হয়েছে:", bulk_add_btn: "সব যোগ করো ও ক্রল করো",
-      settings_note: "তোমার থিম ও ভাষার পছন্দ শুধু তোমার নিজের ব্রাউজারে সংরক্ষিত হয়। তোমার সম্পর্কে কিছুই সার্ভারে পাঠানো হয় না।",
+      settings_note: "তোমার থিমের পছন্দ শুধু তোমার নিজের ব্রাউজারে সংরক্ষিত হয়। তোমার সম্পর্কে কিছুই সার্ভারে পাঠানো হয় না।",
       theme: "থিম", light: "☀️ হালকা", dark: "🌙 গাঢ়", language: "ভাষা",
       about: "সম্পর্কে",
-      about_a: "Murshid Search তোমার নিজের ছোট সার্চ ইঞ্জিন। এটি শুধু তোমার যোগ করা সাইটগুলোই খোঁজে,",
-      about_b: " থেকে। কোনো সাইন-ইন দরকার নেই — কোনো অ্যাকাউন্ট ছাড়াই খোঁজ পুরোপুরি চলে, আর সাইন-ইন কখনও জোর করে চাপানো হয় না।",
+      about_a: "Murshid Search তোমার নিজের ছোট সার্চ ইঞ্জিন। এটি শুধু তোমার যোগ করা সাইটগুলোই খোঁজে।",
+      about_b: " কোনো সাইন-ইন দরকার নেই — কোনো অ্যাকাউন্ট ছাড়াই খোঁজ পুরোপুরি চলে, আর সাইন-ইন কখনও জোর করে চাপানো হয় না।",
       policy_title: "গোপনীয়তা নীতি",
       policy_intro_a: "Murshid Search একটি ছোট ব্যক্তিগত সার্চ ইঞ্জিন। এটি একটি সহজ নিয়মে চলে:",
       policy_intro_b: "তোমার খোঁজ শুধু তোমারই, আর কারও নয়।",
@@ -156,22 +158,24 @@
       lock_note: "শুধু নিবন্ধিত আঙুলই এই জায়গাটি খুলতে পারে।",
       lock_btn: "ফিঙ্গারপ্রিন্ট ব্যবহার করো",
       lock_failed: "ফিঙ্গারপ্রিন্ট মেলেনি — আবার চেষ্টা করো।",
-      lock_cancelled: "ফিঙ্গারপ্রিন্ট যাচাই বাতিল হয়েছে।"
+      lock_cancelled: "ফিঙ্গারপ্রিন্ট যাচাই বাতিল হয়েছে।",
+      open_new_tab: "নতুন ট্যাবে খুলুন",
+      viewer_hint: "পেজ ফাঁকা থাকলে সাইটটি ফ্রেমিং করতে দেয় না — “নতুন ট্যাবে খুলুন” ব্যবহার করো।"
     },
     hi: {
       nav_admin: "एडमिन", nav_settings: "सेटिंग्स", nav_policy: "नीति",
       footer: "Murshid Search — आपका अपना छोटा सर्च इंजन। यह सिर्फ़ आपकी जोड़ी गई साइट्स खोजता है।",
       search_ph: "अपनी साइट्स खोजें…", listening: "सुन रहा हूँ…",
-      tagline_a: "सिर्फ़ आपकी जोड़ी गई साइट्स खोजता है —", tagline_b: " से कोई भी साइट जोड़ें।",
+      tagline_a: "सिर्फ़ आपकी जोड़ी गई साइट्स खोजता है।", tagline_b: "",
       privacy_line: "कोई इतिहास सहेजा नहीं जाता — आपकी खोजें कहीं भी संग्रहीत नहीं होतीं।",
       ai_only: "— सिर्फ़ इंडेक्स की गई साइट्स से",
       ai_answer: "AI उत्तर",
       ai_general_label: "— इंडेक्स में कुछ नहीं मिला — AI बोल रहा है:",
-      no_results_index: "आपके इंडेक्स में कोई परिणाम नहीं — अगली बार खोजने के लिए Admin से साइट जोड़ें।",
+      no_results_index: "आपके इंडेक्स में कोई परिणाम नहीं।",
       type_to_search: "खोजने के लिए कुछ लिखें — कुछ अक्षर ही काफ़ी हैं।",
       looks_through: "Murshid Search सिर्फ़ आपकी जोड़ी गई साइट्स देखता है, और कुछ नहीं।",
       results_for: "परिणाम", from_image: "— आपकी तस्वीर से खोजा गया",
-      no_results: "कोई परिणाम नहीं मिला", try_fewer: "कम शब्दों से कोशिश करें, या साइट जोड़ें",
+      no_results: "कोई परिणाम नहीं मिला", try_fewer: "कम शब्दों से कोशिश करें",
       results_for_q: "के परिणाम दिखाए जा रहे हैं", search_instead: "इसके बजाय खोजें",
       tab_all: "सभी", tab_sites: "साइट्स", tab_pages: "पेज", tab_web: "वेब",
       web_not_setup: "Google Web search अभी सेट नहीं है — सर्वर पर Programmable Search Engine ID डालने से चालू होगा।",
@@ -186,11 +190,11 @@
       bulk_add: "बल्क ऐड — एक साथ कई URL",
       bulk_add_note: "हर लाइन में एक URL पेस्ट करें। हर एक जोड़ा और क्रॉल किया जाएगा; नाम पेज के शीर्षक से आएगा (न हो तो डोमेन से)।",
       bulk_added: "URL जोड़े गए:", bulk_add_btn: "सभी जोड़ें और क्रॉल करें",
-      settings_note: "आपकी थीम और भाषा की पसंद सिर्फ़ आपके अपने ब्राउज़र में सहेजी जाती है। आपके बारे में कुछ भी सर्वर पर नहीं भेजा जाता।",
+      settings_note: "आपकी थीम की पसंद सिर्फ़ आपके अपने ब्राउज़र में सहेजी जाती है। आपके बारे में कुछ भी सर्वर पर नहीं भेजा जाता।",
       theme: "थीम", light: "☀️ हल्का", dark: "🌙 गहरा", language: "भाषा",
       about: "बारे में",
-      about_a: "Murshid Search आपका अपना छोटा सर्च इंजन है। यह सिर्फ़ आपकी जोड़ी गई साइट्स खोजता है,",
-      about_b: " से। साइन-इन की ज़रूरत नहीं — बिना किसी खाते के खोज पूरी तरह चलती है, और साइन-इन कभी ज़बरदस्ती नहीं थोपा जाता।",
+      about_a: "Murshid Search आपका अपना छोटा सर्च इंजन है। यह सिर्फ़ आपकी जोड़ी गई साइट्स खोजता है।",
+      about_b: " साइन-इन की ज़रूरत नहीं — बिना किसी खाते के खोज पूरी तरह चलती है, और साइन-इन कभी ज़बरदस्ती नहीं थोपा जाता।",
       policy_title: "गोपनीयता नीति",
       policy_intro_a: "Murshid Search एक छोटा व्यक्तिगत सर्च इंजन है। यह एक साधारण नियम पर चलता है:",
       policy_intro_b: "आपकी खोजें सिर्फ़ आपकी हैं, और किसी की नहीं।",
@@ -229,7 +233,9 @@
       lock_note: "सिर्फ़ पंजीकृत उँगली ही इस जगह को खोल सकती है।",
       lock_btn: "फ़िंगरप्रिंट इस्तेमाल करें",
       lock_failed: "फ़िंगरप्रिंट मेल नहीं खाया — फिर से कोशिश करें।",
-      lock_cancelled: "फ़िंगरप्रिंट जाँच रद्द कर दी गई।"
+      lock_cancelled: "फ़िंगरप्रिंट जाँच रद्द कर दी गई।",
+      open_new_tab: "नए टैब में खोलें",
+      viewer_hint: "अगर पेज खाली रहता है, तो साइट फ्रेमिंग की अनुमति नहीं देती — “नए टैब में खोलें” इस्तेमाल करें।"
     }
   };
 
@@ -255,13 +261,9 @@
     document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
       el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
     });
-    var sel = document.getElementById("lang-select");
-    if (sel) sel.value = lang;
-    document.querySelectorAll('input[name="lang"]').forEach(function (r) {
-      r.checked = (r.value === lang);
-      var card = r.closest(".radio-card");
-      if (card) card.classList.toggle("sel", r.checked);
-    });
+    /* No language selector anywhere in the UI any more: the interface
+       keeps the language already stored in this browser, and search +
+       AI answer auto-detect the language from what is typed. */
     updateSearchSummary();
     updateAppLockState();
     updateAiState();
@@ -656,8 +658,271 @@
   window.addEventListener("beforeunload", clearBoxes);
   window.addEventListener("pageshow", function (e) { if (e.persisted) clearBoxes(); });
 
-  /* ================= search form: attach visitor settings ================= */
+  /* ================= instant search: type → results, no Enter needed =================
+     Typing in the box searches immediately (~300ms debounce) and shows
+     live results in the full-screen view below the box; the keyboard
+     Search/Enter key still submits the search directly (one tap — the
+     form handler below navigates to the full results page). The AI box
+     is fetched separately (/api/ai) so a slow AI call never holds the
+     results back. Suggestions hide while live results are showing. */
   var searchBox = document.querySelector(".search-box input[name='q']");
+  var liveBox = document.getElementById("live-results");
+  var homeMain = document.getElementById("home-main");
+  var clearBtn = document.getElementById("clear-btn");
+  var onHome = !!(liveBox && homeMain);
+  var onResults = !!(liveBox && !homeMain &&
+    location.pathname.indexOf("/search") === 0);
+  var liveTimer = null, liveSeq = 0, liveActive = false, livePending = false;
+  /* Results page: keep the server-rendered HTML so clearing the box
+     restores the original results exactly as they were. */
+  var resultsOriginalHtml = (onResults && liveBox) ? liveBox.innerHTML : null;
+
+  /* Favicon-tile colours, hashed from the site name — one glance tells
+     the results apart. Shared by the server-rendered and live cards. */
+  var ICON_GRADIENTS = [
+    "linear-gradient(135deg, #2563eb, #7c3aed)",
+    "linear-gradient(135deg, #0891b2, #059669)",
+    "linear-gradient(135deg, #ea580c, #dc2626)",
+    "linear-gradient(135deg, #db2777, #9333ea)",
+    "linear-gradient(135deg, #4f46e5, #0284c7)",
+    "linear-gradient(135deg, #16a34a, #65a30d)"
+  ];
+  function iconColor(name) {
+    var h = 0;
+    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    return ICON_GRADIENTS[h % ICON_GRADIENTS.length];
+  }
+  function colorIcons() {
+    document.querySelectorAll(".g-icon").forEach(function (el) {
+      el.style.background = iconColor(el.getAttribute("data-site") || "");
+    });
+  }
+  function applyAiBoxSetting() {
+    if (settings.aiBox) return;
+    var ab = document.getElementById("ai-box");
+    var an = document.getElementById("ai-note");
+    if (ab) ab.style.display = "none";
+    if (an) an.style.display = "none";
+  }
+
+  function currentTab() {
+    try {
+      var f = new URLSearchParams(location.search).get("filter");
+      return (f === "site" || f === "page" || f === "web") ? f : "all";
+    } catch (e) { return "all"; }
+  }
+  function liveQueryString(q) {
+    var s = "q=" + encodeURIComponent(q) +
+      "&limit=" + settings.perPage + "&sort=" + settings.sort +
+      "&filter=" + currentTab();
+    if (settings.excludedSites.length) {
+      s += "&exclude=" + settings.excludedSites.join(",");
+    }
+    return s;
+  }
+  function cleanUrl(u) {
+    return u.replace(/^https?:\/\//, "").replace(/^www\./, "");
+  }
+  function resultCard(r, idx) {
+    var art = document.createElement("article");
+    art.className = "g-result";
+    art.style.animationDelay = (idx * 60) + "ms";
+    var site = document.createElement("div");
+    site.className = "g-site";
+    var ic = document.createElement("span");
+    ic.className = "g-icon";
+    ic.style.background = iconColor(r.title || "?");
+    ic.textContent = (r.title || "?").trim().charAt(0).toUpperCase();
+    var st = document.createElement("span");
+    st.className = "g-site-text";
+    var sn = document.createElement("span");
+    sn.className = "g-site-name"; sn.textContent = r.title;
+    var u = document.createElement("span");
+    u.className = "g-url"; u.textContent = cleanUrl(r.url);
+    st.appendChild(sn); st.appendChild(u);
+    site.appendChild(ic); site.appendChild(st);
+    var tt = document.createElement("div");
+    tt.className = "g-title";
+    var a = document.createElement("a");
+    a.href = r.url;
+    a.textContent = r.title;
+    if (settings.newTab) { a.target = "_blank"; a.rel = "noopener"; }
+    tt.appendChild(a);
+    art.appendChild(site); art.appendChild(tt);
+    if (r.snippet) {
+      var sp = document.createElement("div");
+      sp.className = "g-snippet";
+      sp.innerHTML = r.snippet; /* server-generated highlight markup */
+      art.appendChild(sp);
+    }
+    return art;
+  }
+  function renderLive(data) {
+    if (!liveBox) return;
+    liveBox.innerHTML = "";
+    if (data.corrected_query) {
+      var corr = document.createElement("div");
+      corr.className = "correction";
+      var s1 = document.createElement("span");
+      s1.textContent = t("results_for_q") + " ";
+      var it = document.createElement("i");
+      var ca = document.createElement("a");
+      ca.href = "/search?q=" + encodeURIComponent(data.corrected_query);
+      ca.textContent = data.corrected_query;
+      it.appendChild(ca);
+      var br = document.createElement("br");
+      var s2 = document.createElement("span");
+      s2.textContent = t("search_instead") + " ";
+      var qb = document.createElement("a");
+      qb.href = "/search?q=" + encodeURIComponent(data.query);
+      qb.textContent = data.query;
+      corr.appendChild(s1); corr.appendChild(it); corr.appendChild(br);
+      corr.appendChild(s2); corr.appendChild(qb);
+      liveBox.appendChild(corr);
+    }
+    /* AI slot: filled when /api/ai answers (see renderLiveAi). */
+    var aiSlot = document.createElement("div");
+    aiSlot.id = "live-ai-slot";
+    liveBox.appendChild(aiSlot);
+    if (data.web_fallback) {
+      /* Web tab + JSON API unusable: the live panel does not try to
+         re-render the cse.js widget (it reads the URL once) — it
+         points at the full Web tab page, where the widget renders. */
+      var wp = document.createElement("section");
+      wp.className = "web-widget glass";
+      var p = document.createElement("p");
+      p.className = "result-count";
+      p.textContent = "Web results from Google.";
+      var b = document.createElement("button");
+      b.className = "btn";
+      b.type = "button";
+      b.textContent = "🌐 " + t("tab_web");
+      b.addEventListener("click", function () {
+        location.assign(data.web_url ||
+          ("/search?q=" + encodeURIComponent(data.query) + "&filter=web"));
+      });
+      wp.appendChild(p); wp.appendChild(b);
+      liveBox.appendChild(wp);
+      return;
+    }
+    if (!data.results || !data.results.length) {
+      var em = document.createElement("div");
+      em.className = "empty-msg";
+      var b1 = document.createElement("b");
+      b1.textContent = "“" + data.query + "”";
+      em.appendChild(document.createTextNode(t("no_results") + " "));
+      em.appendChild(b1);
+      em.appendChild(document.createElement("br"));
+      var s3 = document.createElement("span");
+      s3.textContent = t("try_fewer");
+      em.appendChild(s3);
+      liveBox.appendChild(em);
+      return;
+    }
+    var cnt = document.createElement("p");
+    cnt.className = "result-count";
+    cnt.textContent = data.results.length + " " + t("results_for") + " “" +
+      (data.corrected_query || data.query) + "”";
+    liveBox.appendChild(cnt);
+    data.results.forEach(function (r, idx) {
+      liveBox.appendChild(resultCard(r, idx));
+    });
+  }
+  function renderLiveAi(ai) {
+    var slot = document.getElementById("live-ai-slot");
+    if (!slot) return;
+    slot.innerHTML = "";
+    if (!ai) return;
+    if (ai.ai_text) {
+      var sec = document.createElement("section");
+      sec.className = "ai-box glass";
+      sec.id = "ai-box";
+      var h = document.createElement("h3");
+      h.textContent = "✨ " + t("ai_answer") + " " +
+        (ai.ai_general ? t("ai_general_label") : t("ai_only"));
+      var p = document.createElement("p");
+      p.textContent = ai.ai_text;
+      sec.appendChild(h); sec.appendChild(p);
+      slot.appendChild(sec);
+    } else if (ai.ai_note) {
+      var n = document.createElement("p");
+      n.className = "ai-note";
+      n.id = "ai-note";
+      n.textContent = ai.ai_note;
+      slot.appendChild(n);
+    }
+  }
+  function hideLive() {
+    liveActive = false;
+    livePending = false;
+    if (onHome) {
+      /* Home: the box stays on top (it lives inside #home-main, so
+         the page is NOT hidden — CSS hides only the feed/pills/logo
+         below the box while body.live-searching is set). */
+      if (liveBox) liveBox.hidden = true;
+    } else if (onResults && liveBox && resultsOriginalHtml !== null) {
+      /* Restore the server-rendered results, with their colours and
+         the AI-box setting re-applied. */
+      liveBox.innerHTML = resultsOriginalHtml;
+      colorIcons();
+      applyAiBoxSetting();
+    }
+    document.body.classList.remove("live-searching");
+  }
+  function showLive() {
+    liveActive = true;
+    if (onHome && liveBox) liveBox.hidden = false;
+    document.body.classList.add("live-searching");
+  }
+  function runLiveSearch(q) {
+    var mySeq = ++liveSeq;
+    fetch("/api/search?" + liveQueryString(q))
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        if (mySeq !== liveSeq || !liveActive) return;
+        renderLive(data);
+      })
+      .catch(function () {});
+    if (settings.aiBox && currentTab() !== "web") {
+      fetch("/api/ai?" + liveQueryString(q))
+        .then(function (r) { return r.json(); })
+        .then(function (ai) {
+          if (mySeq !== liveSeq || !liveActive) return;
+          renderLiveAi(ai);
+        })
+        .catch(function () {});
+    }
+  }
+  function scheduleLiveSearch() {
+    clearTimeout(liveTimer);
+    var q = (searchBox.value || "").trim();
+    if (clearBtn) clearBtn.style.display = q ? "" : "none";
+    if (!q || q.length < 2) { livePending = false; hideLive(); return; }
+    livePending = true;
+    liveTimer = setTimeout(function () {
+      livePending = false;
+      showLive();
+      runLiveSearch(q);
+    }, 300);
+  }
+  if (searchBox) {
+    searchBox.addEventListener("input", scheduleLiveSearch);
+    searchBox.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") hideLive();
+    });
+  }
+  if (clearBtn && searchBox) {
+    clearBtn.addEventListener("click", function () {
+      searchBox.value = "";
+      clearBtn.style.display = "none";
+      hideLive();
+      searchBox.focus();
+    });
+  }
+
+  /* ================= search form: keyboard Search / Enter submits directly =================
+     One tap on the keyboard's Search (Enter) key navigates straight to
+     the full results page — nothing to select first. */
   document.querySelectorAll('form[action="/search"]').forEach(function (form) {
     form.addEventListener("submit", function (ev) {
       var q = (form.querySelector('input[name="q"]') || {}).value || "";
@@ -684,6 +949,9 @@
     searchBox.addEventListener("input", function () {
       clearTimeout(timer);
       if (!settings.suggestions) { hideDrop(); return; }
+      /* Live results are showing (or about to) — they replace the
+         suggestions dropdown; never show both at once. */
+      if (liveActive || livePending) { hideDrop(); return; }
       var q = searchBox.value.trim();
       if (q.length < 2) { hideDrop(); return; }
       timer = setTimeout(function () {
@@ -722,7 +990,6 @@
 
   /* ================= voice search (Web Speech API) ================= */
   var mic = document.getElementById("mic-btn");
-  var langSel = document.getElementById("voice-lang");
   var listenText = document.getElementById("listening-text");
   var voiceNote = document.getElementById("voice-note");
   function triggerVoice() {
@@ -736,7 +1003,9 @@
         return;
       }
       var rec = new SR();
-      rec.lang = langSel ? langSel.value : "bn-IN";
+      /* No language selector: the recogniser uses the device's own
+         language (Bengali / Hindi / English on the user's phone). */
+      rec.lang = (navigator.language || "bn-IN");
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       mic.classList.add("listening");
@@ -772,29 +1041,61 @@
     });
   }
 
-  /* ================= results page: respect settings ================= */
-  var aiBox = document.getElementById("ai-box");
-  var aiNote = document.getElementById("ai-note");
-  if (!settings.aiBox) {
-    if (aiBox) aiBox.style.display = "none";
-    if (aiNote) aiNote.style.display = "none";
+  /* ================= opened-page viewer (branded in-app feel) =================
+     When "Open results in new tab" is OFF, tapping a result opens the
+     page full-screen inside Murshid Search — no search box, just the
+     page plus a × close button on top. × (or the phone Back key) closes
+     the view and returns to the results. When the setting is ON, links
+     open in a new tab as before. Pages that refuse framing show a hint
+     with the "Open in new tab" escape hatch. */
+  var viewer = document.getElementById("page-viewer");
+  var viewerFrame = document.getElementById("viewer-frame");
+  var viewerTitle = document.getElementById("viewer-title");
+  var viewerOpen = document.getElementById("viewer-open");
+  var viewerClose = document.getElementById("viewer-close");
+  var viewerPushed = false;
+  function openViewer(url, title) {
+    if (!viewer || !viewerFrame) return false;
+    viewerTitle.textContent = title || url;
+    if (viewerOpen) viewerOpen.href = url;
+    viewerFrame.src = url;
+    viewer.hidden = false;
+    document.body.classList.add("viewing-page");
+    try { history.pushState({ viewer: true }, "", location.href); viewerPushed = true; }
+    catch (e) { viewerPushed = false; }
+    return true;
   }
-  /* Result cards: each site's favicon tile gets its own colour, hashed
-     from the site name — one glance tells the results apart. */
-  var ICON_GRADIENTS = [
-    "linear-gradient(135deg, #2563eb, #7c3aed)",
-    "linear-gradient(135deg, #0891b2, #059669)",
-    "linear-gradient(135deg, #ea580c, #dc2626)",
-    "linear-gradient(135deg, #db2777, #9333ea)",
-    "linear-gradient(135deg, #4f46e5, #0284c7)",
-    "linear-gradient(135deg, #16a34a, #65a30d)"
-  ];
-  document.querySelectorAll(".g-icon").forEach(function (el) {
-    var name = el.getAttribute("data-site") || "";
-    var h = 0;
-    for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
-    el.style.background = ICON_GRADIENTS[h % ICON_GRADIENTS.length];
+  function closeViewer() {
+    if (!viewer) return;
+    viewer.hidden = true;
+    if (viewerFrame) viewerFrame.src = "about:blank";
+    document.body.classList.remove("viewing-page");
+  }
+  if (viewerClose) {
+    viewerClose.addEventListener("click", function () {
+      closeViewer();
+      if (viewerPushed) {
+        viewerPushed = false;
+        try { history.back(); } catch (e) {}
+      }
+    });
+  }
+  window.addEventListener("popstate", function () {
+    if (viewer && !viewer.hidden) closeViewer();
   });
+  document.addEventListener("click", function (e) {
+    if (settings.newTab) return;
+    var a = (e.target && e.target.closest)
+      ? e.target.closest(".g-title a, .feed-card a, .suggest-item")
+      : null;
+    if (!a || !a.href || a.href.indexOf("http") !== 0) return;
+    e.preventDefault();
+    openViewer(a.href, (a.textContent || "").trim() || a.href);
+  });
+
+  /* ================= results page: respect settings ================= */
+  colorIcons();
+  applyAiBoxSetting();
   if (!settings.newTab) {
     document.querySelectorAll(".g-title a, .suggest-item").forEach(function (a) {
       a.removeAttribute("target");
@@ -884,14 +1185,8 @@
     .then(function (sites) { refreshBellBadge(sites); })
     .catch(function () {});
 
-  /* language + theme controls */
-  var langSelect = document.getElementById("lang-select");
-  if (langSelect) {
-    langSelect.addEventListener("change", function () { applyLang(langSelect.value); });
-  }
-  document.querySelectorAll('input[name="lang"]').forEach(function (r) {
-    r.addEventListener("change", function () { applyLang(r.value); });
-  });
+  /* theme control only — the language selector was removed entirely;
+     search and AI answer auto-detect the typed language. */
 
   /* ================= home pills ================= */
   var aiPill = document.getElementById("ai-mode-pill");

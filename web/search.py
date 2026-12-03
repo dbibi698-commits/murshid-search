@@ -68,6 +68,28 @@ def tokenize(query):
     return _WORD_RE.findall((query or "").lower())
 
 
+def _matched_tokens(tokens, *texts):
+    """Which query tokens match any of the given texts — by substring
+    or by word-prefix. Used to rank by HOW MANY words matched: a page
+    matching three query words outranks one matching a single word,
+    whatever the tier. Any single word (even from the middle of a
+    name/URL) counts as a match."""
+    hay = " ".join(t or "" for t in texts).lower()
+    if not hay:
+        return set()
+    hay_words = _WORD_RE.findall(hay)
+    out = set()
+    for tok in tokens:
+        if tok in hay:
+            out.add(tok)
+            continue
+        for w in hay_words:
+            if w.startswith(tok):
+                out.add(tok)
+                break
+    return out
+
+
 class SearchEngine:
     def __init__(self, db_path):
         self.db_path = db_path
@@ -210,9 +232,9 @@ class SearchEngine:
         found = {}
 
         def put(url, title, snippet, score, fts_rank=0.0, crawled_at="",
-                kind="page"):
+                kind="page", matched=None):
             cur = found.get(url)
-            if cur is None or score > cur["score"]:
+            if cur is None:
                 found[url] = {
                     "url": url,
                     "title": title or url,
@@ -221,7 +243,13 @@ class SearchEngine:
                     "fts_rank": fts_rank,
                     "crawled_at": crawled_at or "",
                     "kind": kind,
+                    "matched": set(matched or ()),
                 }
+            else:
+                if score > cur["score"]:
+                    cur["score"] = score
+                    cur["fts_rank"] = fts_rank
+                cur["matched"] |= set(matched or ())
 
         excl_sql = ""
         excl_params = []
@@ -256,7 +284,8 @@ class SearchEngine:
                 if hit:
                     put(site["url"], name, site["url"], 100,
                         crawled_at=site.get("last_crawled")
-                        or site.get("created_at") or "", kind="site")
+                        or site.get("created_at") or "", kind="site",
+                        matched=_matched_tokens(tokens, name))
 
             # Tier 2 — title prefix (FTS5 column filter): 50.
             fts_title = " OR ".join('{title} : "%s"*' % t for t in tokens)
@@ -270,7 +299,8 @@ class SearchEngine:
             ).fetchall()
             for r in rows:
                 put(r["url"], r["title"], r["snip"] or _plain_snippet(r["text"]),
-                    50, r["rank"], r["crawled_at"])
+                    50, r["rank"], r["crawled_at"],
+                    matched=_matched_tokens(tokens, r["title"]))
 
             # Tier 3 — URL substring: 30.
             for tok in tokens:
@@ -285,7 +315,7 @@ class SearchEngine:
                 ).fetchall()
                 for r in rows:
                     put(r["url"], r["title"], _plain_snippet(r["text"]), 30,
-                        crawled_at=r["crawled_at"])
+                        crawled_at=r["crawled_at"], matched={tok})
 
             # Tier 4 — page text prefix (FTS5): 20.
             fts_text = " OR ".join('{text} : "%s"*' % t for t in tokens)
@@ -299,7 +329,8 @@ class SearchEngine:
             ).fetchall()
             for r in rows:
                 put(r["url"], r["title"], r["snip"] or _plain_snippet(r["text"]),
-                    20, r["rank"], r["crawled_at"])
+                    20, r["rank"], r["crawled_at"],
+                    matched=_matched_tokens(tokens, r["title"], r["text"]))
 
             # Tier 3b — title substring fallback (covers what FTS prefix
             # cannot, e.g. a word in the middle of a longer word): 45.
@@ -315,19 +346,29 @@ class SearchEngine:
                 ).fetchall()
                 for r in rows:
                     put(r["url"], r["title"], _plain_snippet(r["text"]), 45,
-                        crawled_at=r["crawled_at"])
+                        crawled_at=r["crawled_at"], matched={tok})
 
+        # Rank: HOW MANY query words matched first (any word counts —
+        # one word, or two-three words, each matching word adds up),
+        # then the existing Name > title > URL > text tier order.
         if sort == "newest":
             results = sorted(
                 found.values(),
-                key=lambda r: (r["crawled_at"], r["score"]),
+                key=lambda r: (r["crawled_at"], len(r["matched"]),
+                               r["score"]),
                 reverse=True,
             )
         else:
             results = sorted(
-                found.values(), key=lambda r: (-r["score"], r["fts_rank"])
+                found.values(),
+                key=lambda r: (-len(r["matched"]), -r["score"],
+                               r["fts_rank"]),
             )
-        return results[:limit]
+        results = results[:limit]
+        for r in results:
+            # "matched" is a set (not JSON-safe) — expose only the count.
+            r["words_matched"] = len(r.pop("matched", set()))
+        return results
 
     def suggest_correction(self, query):
         """Did-you-mean: closest indexed words for mistyped query words.

@@ -1,16 +1,18 @@
-{# Shared search box: liquid-glass hero box with mic + language + camera. #}
+{# Shared search box — the signature element of Murshid Search.
+   Big liquid-glass box with a gradient "M" emblem, a clear circular
+   mic option, and a UNIQUELY styled camera tile (gradient square,
+   distinct from the round mic). No language selector anywhere: the
+   search and the AI answer auto-detect the language from what is
+   typed. Typing searches instantly (JS, ~300ms debounce); the
+   keyboard Search/Enter key submits the search directly. #}
 <div class="search-wrap">
   <form action="/search" method="get" autocomplete="off">
     <div class="search-box">
-      <span class="search-icon">🔍</span>
-      <input type="text" name="q" placeholder="Search your sites…" data-i18n-ph="search_ph" value="{{ query|default('') }}" aria-label="Search">
-      <select class="lang" id="voice-lang" title="Voice language" aria-label="Voice language">
-        <option value="bn-IN" selected>বাংলা</option>
-        <option value="en-IN">English</option>
-        <option value="hi-IN">हिन्दी</option>
-      </select>
-      <button type="button" class="mic-btn" id="mic-btn" title="Voice search">🎙️</button>
-      <button type="button" class="cam-btn" title="Search by image" onclick="document.getElementById('image-input').click()">📷</button>
+      <span class="search-emblem" aria-hidden="true">M</span>
+      <input type="search" name="q" id="search-input" enterkeyhint="search" placeholder="Search your sites…" data-i18n-ph="search_ph" value="{{ query|default('') }}" aria-label="Search" autocomplete="off">
+      <button type="button" class="clear-btn" id="clear-btn" title="Clear" aria-label="Clear search" style="display:none">✕</button>
+      <button type="button" class="mic-btn" id="mic-btn" title="Voice search" aria-label="Voice search">🎙️</button>
+      <button type="button" class="cam-btn" id="cam-btn" title="Search by image" aria-label="Search by image" onclick="document.getElementById('image-input').click()">📷</button>
     </div>
   </form>
   <form id="image-form" action="/image-search" method="post" enctype="multipart/form-data" style="display:none">

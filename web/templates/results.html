@@ -15,7 +15,7 @@
   <a class="tab {{ 'active' if tab == 'web' }}" href="/search?q={{ query|urlencode }}&amp;limit={{ limit }}&amp;sort={{ sort }}&amp;filter=web">🌐 <span data-i18n="tab_web">Web</span></a>
 </div>
 
-<main class="results">
+<main class="results" id="live-results">
   {% if corrected_query %}
   <div class="correction">
     <span data-i18n="results_for_q">These are results for</span>
@@ -41,6 +41,14 @@
   {% if not query %}
   <div class="empty-msg"><span data-i18n="type_to_search">Type something to search — even a few letters are enough.</span><br>
   <span data-i18n="looks_through">Murshid Search looks through the sites you added, nothing else.</span></div>
+  {% elif web_fallback %}
+  {# Web tab fallback: the JSON API is unusable (no key, 403, timeout),
+     so Google's own free search widget renders the Web results. It
+     reads the query from the page URL (?q=...) by itself. #}
+  <section class="web-widget glass" id="web-widget">
+    <script async src="https://cse.google.com/cse.js?cx={{ google_cx }}"></script>
+    <div class="gcse-search"></div>
+  </section>
   {% elif web_unconfigured %}
   <div class="empty-msg"><span data-i18n="web_not_setup">Google Web search is not set up yet — add the Programmable Search Engine ID on the server to turn it on.</span><br>
   <span data-i18n="try_index_instead">Meanwhile, the All tab searches your own index.</span></div>
@@ -61,8 +69,8 @@
   {% endfor %}
   {% else %}
   <div class="empty-msg"><span data-i18n="no_results">No results found for</span> <b>“{{ query }}”</b>.<br>
-  {% if ai_general %}<span data-i18n="no_results_index">No results in your index — add the site in Admin to search it next time.</span><br>{% endif %}
-  <span data-i18n="try_fewer">Try fewer words, or add the site from</span> <a href="/admin" data-i18n="nav_admin">Admin</a>.</div>
+  {% if ai_general %}<span data-i18n="no_results_index">No results in your index.</span><br>{% endif %}
+  <span data-i18n="try_fewer">Try fewer words.</span></div>
   {% endif %}
 </main>
 {% endblock %}
