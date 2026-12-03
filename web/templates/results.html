@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ query }} — Murshid Search{% endblock %}
+{% block content %}
+<div class="results-bar">
+  {% include "_searchbox.html" %}
+</div>
+
+{# Filter tabs: AI Mode | All | Sites | Pages | Newest #}
+<div class="tabs-row">
+  <button class="tab" id="tab-ai-mode" type="button">✨ <span data-i18n="ai_mode">AI Mode</span></button>
+  <a class="tab {{ 'active' if tab == 'all' and sort == 'relevance' }}" href="/search?q={{ query|urlencode }}&amp;limit={{ limit }}&amp;sort=relevance{% if exclude %}&amp;exclude={{ exclude }}{% endif %}"><span data-i18n="tab_all">All</span></a>
+  <a class="tab {{ 'active' if tab == 'site' }}" href="/search?q={{ query|urlencode }}&amp;limit={{ limit }}&amp;sort={{ sort }}&amp;filter=site{% if exclude %}&amp;exclude={{ exclude }}{% endif %}"><span data-i18n="tab_sites">Sites</span></a>
+  <a class="tab {{ 'active' if tab == 'page' }}" href="/search?q={{ query|urlencode }}&amp;limit={{ limit }}&amp;sort={{ sort }}&amp;filter=page{% if exclude %}&amp;exclude={{ exclude }}{% endif %}"><span data-i18n="tab_pages">Pages</span></a>
+  <a class="tab {{ 'active' if sort == 'newest' }}" href="/search?q={{ query|urlencode }}&amp;limit={{ limit }}&amp;sort=newest{% if exclude %}&amp;exclude={{ exclude }}{% endif %}"><span data-i18n="sort_newest">Newest first</span></a>
+</div>
+
+<main class="results">
+  {% if corrected_query %}
+  <div class="correction">
+    <span data-i18n="results_for_q">These are results for</span>
+    <i><a href="/search?q={{ corrected_query|urlencode }}">{{ corrected_query }}</a></i><br>
+    <span data-i18n="search_instead">Search instead for</span>
+    <a href="/search?q={{ query|urlencode }}&amp;limit={{ limit }}&amp;sort={{ sort }}">{{ query }}</a>
+  </div>
+  {% endif %}
+
+  {% if ai_text %}
+  <section class="ai-box glass" id="ai-box">
+    <h3>✨ AI Answer <span data-i18n="ai_only">— only from the indexed sites</span></h3>
+    <p>{{ ai_text }}</p>
+  </section>
+  {% elif ai_note %}
+  <p class="ai-note" id="ai-note">{{ ai_note }}</p>
+  {% endif %}
+
+  {% if not query %}
+  <div class="empty-msg"><span data-i18n="type_to_search">Type something to search — even a few letters are enough.</span><br>
+  <span data-i18n="looks_through">Murshid Search looks through the sites you added, nothing else.</span></div>
+  {% elif results %}
+  <p class="result-count">{{ results|length }} <span data-i18n="results_for">results for</span> “{{ corrected_query or query }}”{% if from_image %} <span data-i18n="from_image">— searched with your image</span>{% endif %}</p>
+  {% for r in results %}
+  <article class="g-result" style="animation-delay: {{ loop.index0 * 60 }}ms">
+    <div class="g-site">
+      <span class="g-icon" data-site="{{ r.title }}">{{ r.title[0] }}</span>
+      <span class="g-site-text">
+        <span class="g-site-name">{{ r.title }}</span>
+        <span class="g-url">{{ r.url }}</span>
+      </span>
+    </div>
+    <div class="g-title"><a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a></div>
+    {% if r.snippet %}<div class="g-snippet">{{ r.snippet|safe }}</div>{% endif %}
+  </article>
+  {% endfor %}
+  {% else %}
+  <div class="empty-msg"><span data-i18n="no_results">No results found for</span> <b>“{{ query }}”</b>.<br>
+  <span data-i18n="try_fewer">Try fewer words, or add the site from</span> <a href="/admin" data-i18n="nav_admin">Admin</a>.</div>
+  {% endif %}
+</main>
+{% endblock %}

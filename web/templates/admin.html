@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Admin — Murshid Search{% endblock %}
+{% block content %}
+<main class="page">
+  <h1><span data-i18n="nav_admin">Admin</span></h1>
+  <p class="plain"><span data-i18n="admin_intro_a">Murshid Search searches</span> <b><span data-i18n="admin_intro_only">only</span></b> <span data-i18n="admin_intro_b">the sites listed here — no other website is in the index. Paste any public URL (even one copied from Google), give it a name, and it becomes searchable.</span></p>
+  <p class="plain"><span data-i18n="admin_intro_c">There is</span> <b><span data-i18n="admin_intro_nolimit">no limit</span></b> <span data-i18n="admin_intro_d">on how many URLs you can add. Each site is crawled up to 50 pages on its own domain. If the server ever runs out of storage, that will be said here plainly — nothing is silently capped.</span></p>
+
+  <section class="panel glass">
+    <h2><span data-i18n="add_site">Add a site</span></h2>
+    <form action="/admin" method="post" autocomplete="off">
+      <div class="field">
+        <label for="url">URL</label>
+        <input type="url" id="url" name="url" placeholder="https://example.com" required>
+      </div>
+      <div class="field">
+        <label for="name"><span data-i18n="name_label">Name (the main search word for this site)</span></label>
+        <input type="text" id="name" name="name" placeholder="e.g. PhotoSheet" required>
+      </div>
+      <button class="btn" type="submit"><span data-i18n="add_crawl">Add &amp; crawl</span></button>
+    </form>
+  </section>
+
+  <section class="panel glass">
+    <h2><span data-i18n="your_sites">Your sites</span> ({{ sites|length }})</h2>
+    {% if sites %}
+      {% for s in sites %}
+      <div class="site-row">
+        <div class="s-main">
+          <div class="s-name">{{ s.name }}</div>
+          <div class="s-url"><a href="{{ s.url }}" target="_blank" rel="noopener">{{ s.url }}</a></div>
+          <div class="s-meta">
+            {{ s.page_count }} <span data-i18n="pages_indexed">pages indexed</span> ·
+            <span data-i18n="added">added</span> {{ s.created_at }} ·
+            <span class="status {{ s.status }}">{{ s.status }}</span>
+          </div>
+        </div>
+        <div class="s-actions">
+          <form action="/admin/{{ s.id }}/recrawl" method="post">
+            <button class="btn small ghost" type="submit"><span data-i18n="recrawl">Recrawl</span></button>
+          </form>
+          <form action="/admin/{{ s.id }}/delete" method="post"
+                onsubmit="return confirm('Delete {{ s.name }} and its indexed pages?')">
+            <button class="btn small danger" type="submit"><span data-i18n="delete">Delete</span></button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="plain"><span data-i18n="no_sites">No sites yet — add one above.</span></p>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

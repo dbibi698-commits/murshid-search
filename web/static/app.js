@@ -1,0 +1,1048 @@
+/* Murshid Search — client side.
+   Stored in this browser ONLY (localStorage): theme, language, search
+   settings, and the AppLock credential id. Searches are never stored
+   anywhere: no history list, no localStorage history. The search box
+   is cleared when the page is left or refreshed.
+   The fingerprint itself never leaves the phone: WebAuthn checks it
+   on this device; only the credential id (not biometric data) is kept
+   in this browser, and nothing is ever sent to the server. */
+
+(function () {
+  "use strict";
+
+  /* ================= i18n (built-in dictionary, no external API) ================= */
+  var I18N = {
+    en: {
+      nav_admin: "Admin", nav_settings: "Settings", nav_policy: "Policy",
+      footer: "Murshid Search — your own small search engine. It searches only the sites you added.",
+      search_ph: "Search your sites…", listening: "Listening…",
+      tagline_a: "Searches only the sites you added — add any site from", tagline_b: ".",
+      privacy_line: "No history is saved — your searches are never stored anywhere.",
+      ai_only: "— only from the indexed sites",
+      type_to_search: "Type something to search — even a few letters are enough.",
+      looks_through: "Murshid Search looks through the sites you added, nothing else.",
+      results_for: "results for", from_image: "— searched with your image",
+      no_results: "No results found for", try_fewer: "Try fewer words, or add the site from",
+      results_for_q: "These are results for", search_instead: "Search instead for",
+      tab_all: "All", tab_sites: "Sites", tab_pages: "Pages",
+      admin_intro_a: "Murshid Search searches", admin_intro_only: "only",
+      admin_intro_b: "the sites listed here — no other website is in the index. Paste any public URL (even one copied from Google), give it a name, and it becomes searchable.",
+      admin_intro_c: "There is", admin_intro_nolimit: "no limit",
+      admin_intro_d: "on how many URLs you can add. Each site is crawled up to 50 pages on its own domain. If the server ever runs out of storage, that will be said here plainly — nothing is silently capped.",
+      add_site: "Add a site", name_label: "Name (the main search word for this site)",
+      add_crawl: "Add & crawl", your_sites: "Your sites", pages_indexed: "pages indexed",
+      added: "added", recrawl: "Recrawl", delete: "Delete", no_sites: "No sites yet — add one above.",
+      settings_note: "Your theme and language choices are saved only in your own browser. Nothing about you is sent to the server.",
+      theme: "Theme", light: "☀️ Light", dark: "🌙 Dark", language: "Language",
+      about: "About",
+      about_a: "Murshid Search is your own small search engine. It searches only the sites you added from",
+      about_b: ". No sign-in is needed — search works fully without any account, and sign-in is never forced.",
+      policy_title: "Privacy Policy",
+      policy_intro_a: "Murshid Search is a small personal search engine. It is built on one simple rule:",
+      policy_intro_b: "your searches are yours, and yours alone.",
+      pol_not_save: "What we do NOT save", pol_stored: "What IS stored on the server",
+      pol_browser: "What is stored in your browser", pol_nologin: "No sign-in",
+      pol_ai: "AI features (optional)",
+      home: "Home", search_nav: "Search", you: "You", activity: "Activity",
+      loading: "Loading…", ai_mode: "AI Mode", from_sites: "From your sites",
+      your_index: "Your index", today: "Today", add_site_short: "Add a site",
+      no_pages_yet: "No pages yet — your sites are being crawled.",
+      sites_word: "sites", pages_word: "pages",
+      voice_needs_chrome: "Voice search needs Chrome on Android/PC.",
+      voice_denied: "Microphone permission denied — allow mic and try again.",
+      voice_nothing: "Voice search did not hear anything — try again.",
+      search_section: "Search", results_per_page: "Results per page",
+      sites_to_search: "Sites to search",
+      sites_note: "Off means that site's pages are excluded from results.",
+      sort_label: "Sort results", sort_relevance: "Relevance", sort_newest: "Newest first",
+      ai_box_label: "AI answer box", suggestions_label: "Live suggestions while typing",
+      newtab_label: "Open results in new tab", on: "On", off: "Off",
+      all_sites: "all sites", now_label: "Now: ", per_page_short: "per page",
+      excluding: "excluding",
+      applock_title: "AppLock — Fingerprint only",
+      applock_note: "Your fingerprint never leaves your phone. It is checked by your phone itself — nothing biometric is sent to any server. This is a lock on this device only, not a login.",
+      applock_black: "When you leave the app, the screen turns black in the app switcher — nothing is visible until your fingerprint unlocks it again.",
+      applock_no_sensor: "Your phone/browser has no fingerprint sensor available",
+      applock_scope: "Lock applies to", applock_admin_only: "Admin panel only",
+      applock_whole: "Whole app", applock_remove: "Remove fingerprint lock",
+      applock_state_off: "AppLock: off", applock_state_on_admin: "AppLock: on — Admin panel only",
+      applock_state_on_whole: "AppLock: on — Whole app",
+      applock_cleared_note: "If you clear this browser's data, the lock is removed too.",
+      applock_removed: "Fingerprint lock removed.",
+      applock_register_failed: "Could not register the fingerprint — try again.",
+      lock_title: "Touch the fingerprint sensor",
+      lock_note: "Only the registered finger unlocks this area.",
+      lock_btn: "Use fingerprint",
+      lock_failed: "Fingerprint did not match — try again.",
+      lock_cancelled: "Fingerprint check was cancelled."
+    },
+    bn: {
+      nav_admin: "অ্যাডমিন", nav_settings: "সেটিংস", nav_policy: "নীতিমালা",
+      footer: "Murshid Search — তোমার নিজের ছোট সার্চ ইঞ্জিন। এটি শুধু তোমার যোগ করা সাইটগুলোই খোঁজে।",
+      search_ph: "তোমার সাইটগুলো খুঁজুন…", listening: "শুনছি…",
+      tagline_a: "শুধু তোমার যোগ করা সাইটগুলোই খোঁজে —", tagline_b: " থেকে যেকোনো সাইট যোগ করো।",
+      privacy_line: "কোনো ইতিহাস সংরক্ষণ করা হয় না — তোমার খোঁজ কখনও কোথাও সংরক্ষিত হয় না।",
+      ai_only: "— শুধু ইনডেক্স করা সাইটগুলো থেকে",
+      type_to_search: "খুঁজতে কিছু লেখো — কয়েকটা অক্ষরই যথেষ্ট।",
+      looks_through: "Murshid Search শুধু তোমার যোগ করা সাইটগুলোই দেখে, আর কিছু নয়।",
+      results_for: "টি ফলাফল", from_image: "— তোমার ছবি দিয়ে খোঁজা হয়েছে",
+      no_results: "কোনো ফলাফল পাওয়া যায়নি", try_fewer: "কম শব্দে চেষ্টা করো, বা সাইট যোগ করো",
+      results_for_q: "এর ফলাফল দেখানো হচ্ছে", search_instead: "এর বদলে খোঁজো",
+      tab_all: "সব", tab_sites: "সাইট", tab_pages: "পেজ",
+      admin_intro_a: "Murshid Search খোঁজে", admin_intro_only: "শুধু",
+      admin_intro_b: "এখানে তালিকাভুক্ত সাইটগুলো — ইনডেক্সে অন্য কোনো ওয়েবসাইট নেই। যেকোনো পাবলিক URL পেস্ট করো (Google থেকে কপি করা হলেও চলবে), একটি নাম দাও, আর তা খোঁজার যোগ্য হয়ে যাবে।",
+      admin_intro_c: "কতগুলো URL যোগ করতে পারবে তার", admin_intro_nolimit: "কোনো সীমা নেই",
+      admin_intro_d: "। প্রতিটি সাইট তার নিজের ডোমেইনে সর্বোচ্চ ৫০টি পেজ পর্যন্ত ক্রল করা হয়। সার্ভারের স্টোরেজ কখনও শেষ হয়ে গেলে তা এখানে স্পষ্টভাবে বলা হবে — কিছুই চুপচাপ সীমাবদ্ধ করা হয় না।",
+      add_site: "একটি সাইট যোগ করুন", name_label: "নাম (এই সাইটের প্রধান খোঁজার শব্দ)",
+      add_crawl: "যোগ করুন ও ক্রল করুন", your_sites: "তোমার সাইটগুলো", pages_indexed: "পেজ ইনডেক্স করা হয়েছে",
+      added: "যোগ করা হয়েছে", recrawl: "আবার ক্রল করুন", delete: "মুছুন", no_sites: "এখনও কোনো সাইট নেই — উপরে যোগ করো।",
+      settings_note: "তোমার থিম ও ভাষার পছন্দ শুধু তোমার নিজের ব্রাউজারে সংরক্ষিত হয়। তোমার সম্পর্কে কিছুই সার্ভারে পাঠানো হয় না।",
+      theme: "থিম", light: "☀️ হালকা", dark: "🌙 গাঢ়", language: "ভাষা",
+      about: "সম্পর্কে",
+      about_a: "Murshid Search তোমার নিজের ছোট সার্চ ইঞ্জিন। এটি শুধু তোমার যোগ করা সাইটগুলোই খোঁজে,",
+      about_b: " থেকে। কোনো সাইন-ইন দরকার নেই — কোনো অ্যাকাউন্ট ছাড়াই খোঁজ পুরোপুরি চলে, আর সাইন-ইন কখনও জোর করে চাপানো হয় না।",
+      policy_title: "গোপনীয়তা নীতি",
+      policy_intro_a: "Murshid Search একটি ছোট ব্যক্তিগত সার্চ ইঞ্জিন। এটি একটি সহজ নিয়মে চলে:",
+      policy_intro_b: "তোমার খোঁজ শুধু তোমারই, আর কারও নয়।",
+      pol_not_save: "আমরা যা সংরক্ষণ করি না", pol_stored: "সার্ভারে যা সংরক্ষিত হয়",
+      pol_browser: "তোমার ব্রাউজারে যা সংরক্ষিত হয়", pol_nologin: "সাইন-ইন নেই",
+      pol_ai: "AI বৈশিষ্ট্য (ঐচ্ছিক)",
+      home: "হোম", search_nav: "খোঁজ", you: "তুমি", activity: "কার্যকলাপ",
+      loading: "লোড হচ্ছে…", ai_mode: "AI মোড", from_sites: "তোমার সাইটগুলো থেকে",
+      your_index: "তোমার ইনডেক্স", today: "আজ", add_site_short: "সাইট যোগ করো",
+      no_pages_yet: "এখনও কোনো পেজ নেই — তোমার সাইটগুলো ক্রল হচ্ছে।",
+      sites_word: "সাইট", pages_word: "পেজ",
+      voice_needs_chrome: "ভয়েস সার্চের জন্য Android/PC-তে Chrome দরকার।",
+      voice_denied: "মাইক্রোফোনের অনুমতি দেওয়া হয়নি — mic চালু করে আবার চেষ্টা করো।",
+      voice_nothing: "ভয়েস সার্চ কিছু শুনতে পায়নি — আবার চেষ্টা করো।",
+      search_section: "খোঁজ", results_per_page: "প্রতি পেজে ফলাফল",
+      sites_to_search: "কোন সাইটগুলো খুঁজবে",
+      sites_note: "বন্ধ মানে সেই সাইটের পেজগুলো ফলাফলে আসবে না।",
+      sort_label: "ফলাফল সাজানো", sort_relevance: "প্রাসঙ্গিকতা", sort_newest: "নতুন আগে",
+      ai_box_label: "AI উত্তরের বাক্স", suggestions_label: "টাইপ করার সময় লাইভ সাজেশন",
+      newtab_label: "ফলাফল নতুন ট্যাবে খুলবে", on: "চালু", off: "বন্ধ",
+      all_sites: "সব সাইট", now_label: "এখন: ", per_page_short: "প্রতি পেজে",
+      excluding: "বাদে",
+      applock_title: "অ্যাপলক — শুধু ফিঙ্গারপ্রিন্ট",
+      applock_note: "তোমার ফিঙ্গারপ্রিন্ট কখনও ফোন ছাড়ে না। এটি তোমার ফোনই যাচাই করে — কোনো বায়োমেট্রিক তথ্য কোনো সার্ভারে পাঠানো হয় না। এটি শুধু এই ডিভাইসের লক, লগইন নয়।",
+      applock_black: "অ্যাপ ছেড়ে গেলে অ্যাপ সুইচারে স্ক্রিন কালো হয়ে যায় — ফিঙ্গারপ্রিন্ট না দেওয়া পর্যন্ত কিছুই দেখা যায় না।",
+      applock_no_sensor: "তোমার ফোন/ব্রাউজারে কোনো ফিঙ্গারপ্রিন্ট সেন্সর নেই",
+      applock_scope: "লক প্রযোজ্য হবে", applock_admin_only: "শুধু অ্যাডমিন প্যানেল",
+      applock_whole: "পুরো অ্যাপ", applock_remove: "ফিঙ্গারপ্রিন্ট লক সরান",
+      applock_state_off: "অ্যাপলক: বন্ধ", applock_state_on_admin: "অ্যাপলক: চালু — শুধু অ্যাডমিন প্যানেল",
+      applock_state_on_whole: "অ্যাপলক: চালু — পুরো অ্যাপ",
+      applock_cleared_note: "এই ব্রাউজারের ডেটা মুছে ফেললে লকটিও মুছে যাবে।",
+      applock_removed: "ফিঙ্গারপ্রিন্ট লক সরানো হয়েছে।",
+      applock_register_failed: "ফিঙ্গারপ্রিন্ট নিবন্ধন করা যায়নি — আবার চেষ্টা করো।",
+      lock_title: "ফিঙ্গারপ্রিন্ট সেন্সরে স্পর্শ করো",
+      lock_note: "শুধু নিবন্ধিত আঙুলই এই জায়গাটি খুলতে পারে।",
+      lock_btn: "ফিঙ্গারপ্রিন্ট ব্যবহার করো",
+      lock_failed: "ফিঙ্গারপ্রিন্ট মেলেনি — আবার চেষ্টা করো।",
+      lock_cancelled: "ফিঙ্গারপ্রিন্ট যাচাই বাতিল হয়েছে।"
+    },
+    hi: {
+      nav_admin: "एडमिन", nav_settings: "सेटिंग्स", nav_policy: "नीति",
+      footer: "Murshid Search — आपका अपना छोटा सर्च इंजन। यह सिर्फ़ आपकी जोड़ी गई साइट्स खोजता है।",
+      search_ph: "अपनी साइट्स खोजें…", listening: "सुन रहा हूँ…",
+      tagline_a: "सिर्फ़ आपकी जोड़ी गई साइट्स खोजता है —", tagline_b: " से कोई भी साइट जोड़ें।",
+      privacy_line: "कोई इतिहास सहेजा नहीं जाता — आपकी खोजें कहीं भी संग्रहीत नहीं होतीं।",
+      ai_only: "— सिर्फ़ इंडेक्स की गई साइट्स से",
+      type_to_search: "खोजने के लिए कुछ लिखें — कुछ अक्षर ही काफ़ी हैं।",
+      looks_through: "Murshid Search सिर्फ़ आपकी जोड़ी गई साइट्स देखता है, और कुछ नहीं।",
+      results_for: "परिणाम", from_image: "— आपकी तस्वीर से खोजा गया",
+      no_results: "कोई परिणाम नहीं मिला", try_fewer: "कम शब्दों से कोशिश करें, या साइट जोड़ें",
+      results_for_q: "के परिणाम दिखाए जा रहे हैं", search_instead: "इसके बजाय खोजें",
+      tab_all: "सभी", tab_sites: "साइट्स", tab_pages: "पेज",
+      admin_intro_a: "Murshid Search खोजता है", admin_intro_only: "सिर्फ़",
+      admin_intro_b: "यहाँ सूचीबद्ध साइट्स — इंडेक्स में कोई और वेबसाइट नहीं है। कोई भी सार्वजनिक URL पेस्ट करें (Google से कॉपी किया हुआ भी चलेगा), एक नाम दें, और वह खोजने योग्य हो जाएगा।",
+      admin_intro_c: "कितने URL जोड़ सकते हैं, इसकी", admin_intro_nolimit: "कोई सीमा नहीं है",
+      admin_intro_d: "। हर साइट अपने डोमेन में ज़्यादा से ज़्यादा 50 पेज तक क्रॉल की जाती है। सर्वर का स्टोरेज कभी खत्म हुआ, तो यहाँ साफ़-साफ़ कहा जाएगा — कुछ भी चुपचाप सीमित नहीं किया जाता।",
+      add_site: "साइट जोड़ें", name_label: "नाम (इस साइट का मुख्य खोज शब्द)",
+      add_crawl: "जोड़ें और क्रॉल करें", your_sites: "आपकी साइट्स", pages_indexed: "पेज इंडेक्स किए गए",
+      added: "जोड़ा गया", recrawl: "फिर से क्रॉल करें", delete: "हटाएँ", no_sites: "अभी कोई साइट नहीं — ऊपर से जोड़ें।",
+      settings_note: "आपकी थीम और भाषा की पसंद सिर्फ़ आपके अपने ब्राउज़र में सहेजी जाती है। आपके बारे में कुछ भी सर्वर पर नहीं भेजा जाता।",
+      theme: "थीम", light: "☀️ हल्का", dark: "🌙 गहरा", language: "भाषा",
+      about: "बारे में",
+      about_a: "Murshid Search आपका अपना छोटा सर्च इंजन है। यह सिर्फ़ आपकी जोड़ी गई साइट्स खोजता है,",
+      about_b: " से। साइन-इन की ज़रूरत नहीं — बिना किसी खाते के खोज पूरी तरह चलती है, और साइन-इन कभी ज़बरदस्ती नहीं थोपा जाता।",
+      policy_title: "गोपनीयता नीति",
+      policy_intro_a: "Murshid Search एक छोटा व्यक्तिगत सर्च इंजन है। यह एक साधारण नियम पर चलता है:",
+      policy_intro_b: "आपकी खोजें सिर्फ़ आपकी हैं, और किसी की नहीं।",
+      pol_not_save: "हम क्या सहेजते नहीं", pol_stored: "सर्वर पर क्या सहेजा जाता है",
+      pol_browser: "आपके ब्राउज़र में क्या सहेजा जाता है", pol_nologin: "साइन-इन नहीं",
+      pol_ai: "AI सुविधाएँ (वैकल्पिक)",
+      home: "होम", search_nav: "खोज", you: "आप", activity: "गतिविधि",
+      loading: "लोड हो रहा है…", ai_mode: "AI मोड", from_sites: "आपकी साइट्स से",
+      your_index: "आपका इंडेक्स", today: "आज", add_site_short: "साइट जोड़ें",
+      no_pages_yet: "अभी कोई पेज नहीं — आपकी साइट्स क्रॉल हो रही हैं।",
+      sites_word: "साइट्स", pages_word: "पेज",
+      voice_needs_chrome: "वॉयस सर्च के लिए Android/PC पर Chrome चाहिए।",
+      voice_denied: "माइक्रोफ़ोन की अनुमति नहीं मिली — माइक चालू करके फिर से कोशिश करें।",
+      voice_nothing: "वॉयस सर्च कुछ सुन नहीं पाया — फिर से कोशिश करें।",
+      search_section: "खोज", results_per_page: "प्रति पेज परिणाम",
+      sites_to_search: "कौन सी साइट्स खोजें",
+      sites_note: "बंद का मतलब है उस साइट के पेज परिणामों में नहीं आएँगे।",
+      sort_label: "परिणाम क्रम", sort_relevance: "प्रासंगिकता", sort_newest: "नए पहले",
+      ai_box_label: "AI उत्तर बॉक्स", suggestions_label: "टाइप करते समय लाइव सुझाव",
+      newtab_label: "परिणाम नए टैब में खोलें", on: "चालू", off: "बंद",
+      all_sites: "सभी साइट्स", now_label: "अभी: ", per_page_short: "प्रति पेज",
+      excluding: "छोड़कर",
+      applock_title: "ऐपलॉक — सिर्फ़ फ़िंगरप्रिंट",
+      applock_note: "आपका फ़िंगरप्रिंट कभी फ़ोन नहीं छोड़ता। इसे आपका फ़ोन ही जाँचता है — कोई बायोमेट्रिक जानकारी किसी सर्वर पर नहीं भेजी जाती। यह सिर्फ़ इस डिवाइस का लॉक है, लॉगिन नहीं।",
+      applock_black: "ऐप छोड़ने पर ऐप स्विचर में स्क्रीन काली हो जाती है — फ़िंगरप्रिंट दिए बिना कुछ भी दिखाई नहीं देता।",
+      applock_no_sensor: "आपके फ़ोन/ब्राउज़र में कोई फ़िंगरप्रिंट सेंसर उपलब्ध नहीं है",
+      applock_scope: "लॉक लागू होगा", applock_admin_only: "सिर्फ़ एडमिन पैनल",
+      applock_whole: "पूरा ऐप", applock_remove: "फ़िंगरप्रिंट लॉक हटाएँ",
+      applock_state_off: "ऐपलॉक: बंद", applock_state_on_admin: "ऐपलॉक: चालू — सिर्फ़ एडमिन पैनल",
+      applock_state_on_whole: "ऐपलॉक: चालू — पूरा ऐप",
+      applock_cleared_note: "अगर आप इस ब्राउज़र का डेटा मिटाते हैं, तो लॉक भी हट जाएगा।",
+      applock_removed: "फ़िंगरप्रिंट लॉक हटा दिया गया।",
+      applock_register_failed: "फ़िंगरप्रिंट पंजीकृत नहीं हो सका — फिर से कोशिश करें।",
+      lock_title: "फ़िंगरप्रिंट सेंसर को छुएँ",
+      lock_note: "सिर्फ़ पंजीकृत उँगली ही इस जगह को खोल सकती है।",
+      lock_btn: "फ़िंगरप्रिंट इस्तेमाल करें",
+      lock_failed: "फ़िंगरप्रिंट मेल नहीं खाया — फिर से कोशिश करें।",
+      lock_cancelled: "फ़िंगरप्रिंट जाँच रद्द कर दी गई।"
+    }
+  };
+
+  var LANG_KEY = "murshid-search-lang";
+  var lang = "en";
+  try {
+    var savedLang = localStorage.getItem(LANG_KEY);
+    if (savedLang && I18N[savedLang]) lang = savedLang;
+  } catch (e) {}
+
+  function t(key) {
+    return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key;
+  }
+
+  function applyLang(next) {
+    if (next && I18N[next]) lang = next;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    document.documentElement.setAttribute("lang", lang);
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var v = t(el.getAttribute("data-i18n"));
+      if (v !== undefined) el.textContent = v;
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+      el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph")));
+    });
+    var sel = document.getElementById("lang-select");
+    if (sel) sel.value = lang;
+    document.querySelectorAll('input[name="lang"]').forEach(function (r) {
+      r.checked = (r.value === lang);
+      var card = r.closest(".radio-card");
+      if (card) card.classList.toggle("sel", r.checked);
+    });
+    updateSearchSummary();
+    updateAppLockState();
+    updateAiState();
+  }
+  window.setLang = applyLang;
+
+  /* ================= theme ================= */
+  var THEME_KEY = "murshid-search-theme";
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    var btn = document.getElementById("theme-toggle");
+    if (btn) btn.textContent = theme === "dark" ? "☀️" : "🌙";
+    document.querySelectorAll('input[name="theme"]').forEach(function (r) {
+      r.checked = (r.value === theme);
+      var card = r.closest(".radio-card");
+      if (card) card.classList.toggle("sel", r.checked);
+    });
+  }
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
+  applyTheme(savedTheme === "dark" ? "dark" : "light");
+  window.setTheme = function (theme) {
+    try { localStorage.setItem(THEME_KEY, theme); } catch (e) {}
+    applyTheme(theme);
+  };
+  var themeToggle = document.getElementById("theme-toggle");
+  if (themeToggle) {
+    themeToggle.addEventListener("click", function () {
+      var cur = document.documentElement.getAttribute("data-theme");
+      setTheme(cur === "dark" ? "light" : "dark");
+    });
+  }
+  document.querySelectorAll('input[name="theme"]').forEach(function (r) {
+    r.addEventListener("change", function () { setTheme(r.value); });
+  });
+
+  /* ================= search settings (own browser only) ================= */
+  var SETTINGS_KEY = "murshid-search-settings";
+  var SETTINGS_DEFAULTS = {
+    perPage: 20, excludedSites: [], sort: "relevance",
+    aiBox: true, suggestions: true, newTab: true
+  };
+  function loadSettings() {
+    var s = {};
+    try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") || {}; } catch (e) {}
+    var out = {};
+    Object.keys(SETTINGS_DEFAULTS).forEach(function (k) {
+      out[k] = (s[k] === undefined) ? SETTINGS_DEFAULTS[k] : s[k];
+    });
+    if (out.perPage !== 10 && out.perPage !== 20 && out.perPage !== 50) out.perPage = 20;
+    if (out.sort !== "relevance" && out.sort !== "newest") out.sort = "relevance";
+    if (!Array.isArray(out.excludedSites)) out.excludedSites = [];
+    return out;
+  }
+  function saveSettings(s) {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  var settings = loadSettings();
+  window.murshidSettings = settings;
+
+  function updateSearchSummary() {
+    var el = document.getElementById("settings-summary");
+    if (!el) return;
+    var sitesPart = t("all_sites");
+    if (settings.excludedSites.length) {
+      var names = (window._siteNames || []).filter(function (s) {
+        return settings.excludedSites.indexOf(s.id) !== -1;
+      }).map(function (s) { return s.name; });
+      sitesPart = t("excluding") + ": " + (names.join(", ") || settings.excludedSites.length);
+    }
+    el.textContent = t("now_label") + settings.perPage + " " + t("per_page_short") +
+      " · " + sitesPart + " · " +
+      (settings.sort === "newest" ? t("sort_newest") : t("sort_relevance")) +
+      " · " + t("ai_box_label") + ": " + (settings.aiBox ? t("on") : t("off")) +
+      " · " + t("suggestions_label") + ": " + (settings.suggestions ? t("on") : t("off")) +
+      " · " + t("newtab_label") + ": " + (settings.newTab ? t("on") : t("off"));
+  }
+
+  function updateAiState() {
+    var el = document.getElementById("ai-state");
+    if (el) el.textContent = settings.aiBox ? t("on") : t("off");
+    var pill = document.getElementById("ai-mode-pill");
+    if (pill) pill.classList.toggle("active", !!settings.aiBox);
+  }
+
+  /* ================= AppLock — fingerprint only (WebAuthn, local) ================= */
+  var LOCK_KEY = "murshid-search-applock";
+  var unlocked = false; /* in-memory only: never persisted, never remembered */
+  function loadLock() {
+    try { return JSON.parse(localStorage.getItem(LOCK_KEY) || "null"); } catch (e) { return null; }
+  }
+  function saveLock(lock) {
+    if (!lock) { try { localStorage.removeItem(LOCK_KEY); } catch (e) {} return; }
+    try { localStorage.setItem(LOCK_KEY, JSON.stringify(lock)); } catch (e) {}
+  }
+  function lockConfigured() {
+    var l = loadLock();
+    return !!(l && l.enabled && l.credId);
+  }
+  function lockAppliesToPage() {
+    var l = loadLock();
+    if (!l || !l.enabled || !l.credId) return false;
+    if (l.scope === "whole") return true;
+    return location.pathname.indexOf("/admin") === 0;
+  }
+  function showBlack() {
+    var b = document.getElementById("black-cover");
+    if (b) b.style.display = "block";
+  }
+  function hideBlack() {
+    var b = document.getElementById("black-cover");
+    if (b) b.style.display = "none";
+  }
+  function showLock() {
+    /* Black behind the lock card: nothing of the app is visible. */
+    showBlack();
+    var o = document.getElementById("lock-overlay");
+    if (o) o.style.display = "flex";
+    var err = document.getElementById("lock-error");
+    if (err) err.style.display = "none";
+    unlocked = false;
+  }
+  function hideLock() {
+    var o = document.getElementById("lock-overlay");
+    if (o) o.style.display = "none";
+    hideBlack();
+    unlocked = true;
+  }
+  function bufToB64url(buf) {
+    var bytes = new Uint8Array(buf), s = "";
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function b64urlToBuf(s) {
+    s = s.replace(/-/g, "+").replace(/_/g, "/");
+    while (s.length % 4) s += "=";
+    var bin = atob(s), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes.buffer;
+  }
+  async function registerFingerprint() {
+    var challenge = crypto.getRandomValues(new Uint8Array(32));
+    var userId = crypto.getRandomValues(new Uint8Array(16));
+    var cred = await navigator.credentials.create({
+      publicKey: {
+        challenge: challenge,
+        rp: { name: "Murshid Search", id: location.hostname },
+        user: { id: userId, name: "owner", displayName: "Owner" },
+        pubKeyCredParams: [
+          { type: "public-key", alg: -7 },
+          { type: "public-key", alg: -257 }
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: "platform",
+          userVerification: "required",
+          residentKey: "preferred"
+        },
+        timeout: 60000,
+        attestation: "none"
+      }
+    });
+    return cred.id;
+  }
+  async function verifyFingerprint(credId) {
+    var challenge = crypto.getRandomValues(new Uint8Array(32));
+    var assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge: challenge,
+        rpId: location.hostname,
+        allowCredentials: [{ id: b64urlToBuf(credId), type: "public-key" }],
+        userVerification: "required",
+        timeout: 60000
+      }
+    });
+    return !!assertion;
+  }
+  async function applockAvailable() {
+    try {
+      if (!window.PublicKeyCredential || !window.crypto || !window.crypto.getRandomValues) return false;
+      if (!PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) return false;
+      return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    } catch (e) { return false; }
+  }
+  function updateAppLockState() {
+    var el = document.getElementById("applock-state");
+    if (!el) return;
+    var l = loadLock();
+    if (!l || !l.enabled || !l.credId) el.textContent = t("applock_state_off");
+    else if (l.scope === "whole") el.textContent = t("applock_state_on_whole");
+    else el.textContent = t("applock_state_on_admin");
+  }
+  function applockMsg(text, show) {
+    var m = document.getElementById("applock-msg");
+    if (!m) return;
+    m.textContent = text || "";
+    m.style.display = show ? "block" : "none";
+  }
+
+  /* lock on every page load (when the scope applies) */
+  if (lockAppliesToPage()) showLock();
+
+  /* lock IMMEDIATELY on background/close: solid black at once, and the
+     in-memory unlocked state is gone. On return, the fingerprint is
+     asked again — in both lock scopes. */
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+      if (lockConfigured()) {
+        /* Black only: the app-switcher snapshot must be solid black,
+           not even the lock screen. */
+        var o = document.getElementById("lock-overlay");
+        if (o) o.style.display = "none";
+        showBlack();
+        unlocked = false;
+      }
+    } else {
+      if (lockConfigured()) {
+        /* Came back: black stays until the fingerprint unlock succeeds. */
+        showLock();
+      }
+    }
+  });
+  window.addEventListener("pagehide", function () {
+    if (lockConfigured()) showBlack();
+  });
+
+  var lockBtn = document.getElementById("lock-unlock-btn");
+  if (lockBtn) {
+    lockBtn.addEventListener("click", async function () {
+      var l = loadLock();
+      var err = document.getElementById("lock-error");
+      if (!l || !l.credId) return;
+      try {
+        if (await verifyFingerprint(l.credId)) {
+          hideLock();
+        } else if (err) {
+          err.textContent = t("lock_failed");
+          err.style.display = "block";
+        }
+      } catch (e) {
+        if (err) {
+          err.textContent = (e && e.name === "NotAllowedError")
+            ? t("lock_cancelled") : t("lock_failed");
+          err.style.display = "block";
+        }
+      }
+    });
+  }
+
+  /* AppLock controls (Settings page) */
+  var apSwitch = document.getElementById("applock-switch");
+  if (apSwitch) {
+    applockAvailable().then(function (ok) {
+      if (!ok) {
+        apSwitch.disabled = true;
+        applockMsg(t("applock_no_sensor"), true);
+        return;
+      }
+      var l = loadLock();
+      if (l && l.enabled && l.credId) {
+        apSwitch.checked = true;
+        var opts = document.getElementById("applock-options");
+        if (opts) opts.style.display = "block";
+        document.querySelectorAll('input[name="applock_scope"]').forEach(function (r) {
+          r.checked = (r.value === (l.scope || "admin"));
+          var card = r.closest(".radio-card");
+          if (card) card.classList.toggle("sel", r.checked);
+        });
+      }
+      updateAppLockState();
+    });
+    apSwitch.addEventListener("change", async function () {
+      if (apSwitch.checked) {
+        var l = loadLock();
+        if (l && l.credId) {
+          l.enabled = true;
+          if (!l.scope) l.scope = "admin";
+          saveLock(l);
+          var o1 = document.getElementById("applock-options");
+          if (o1) o1.style.display = "block";
+          applockMsg("", false);
+          updateAppLockState();
+          return;
+        }
+        try {
+          var credId = await registerFingerprint();
+          saveLock({ enabled: true, scope: "admin", credId: credId });
+          var o2 = document.getElementById("applock-options");
+          if (o2) o2.style.display = "block";
+          document.querySelectorAll('input[name="applock_scope"]').forEach(function (r) {
+            r.checked = (r.value === "admin");
+            var card = r.closest(".radio-card");
+            if (card) card.classList.toggle("sel", r.checked);
+          });
+          applockMsg("", false);
+          updateAppLockState();
+        } catch (e) {
+          apSwitch.checked = false;
+          applockMsg(t("applock_register_failed"), true);
+        }
+      } else {
+        /* Turning the lock off also needs the fingerprint. */
+        var l2 = loadLock();
+        if (!l2 || !l2.credId) {
+          saveLock(null);
+          var o3 = document.getElementById("applock-options");
+          if (o3) o3.style.display = "none";
+          updateAppLockState();
+          return;
+        }
+        try {
+          if (await verifyFingerprint(l2.credId)) {
+            l2.enabled = false;
+            saveLock(l2);
+            var o4 = document.getElementById("applock-options");
+            if (o4) o4.style.display = "none";
+            applockMsg("", false);
+            updateAppLockState();
+          } else {
+            apSwitch.checked = true;
+            applockMsg(t("lock_failed"), true);
+          }
+        } catch (e) {
+          apSwitch.checked = true;
+          applockMsg((e && e.name === "NotAllowedError") ? t("lock_cancelled") : t("lock_failed"), true);
+        }
+      }
+    });
+    document.querySelectorAll('input[name="applock_scope"]').forEach(function (r) {
+      r.addEventListener("change", function () {
+        var l = loadLock();
+        if (l) {
+          l.scope = r.value;
+          saveLock(l);
+          updateAppLockState();
+          document.querySelectorAll('input[name="applock_scope"]').forEach(function (x) {
+            var card = x.closest(".radio-card");
+            if (card) card.classList.toggle("sel", x.checked);
+          });
+        }
+      });
+    });
+    var rmBtn = document.getElementById("applock-remove");
+    if (rmBtn) {
+      rmBtn.addEventListener("click", async function () {
+        var l = loadLock();
+        if (!l || !l.credId) { saveLock(null); updateAppLockState(); return; }
+        try {
+          if (await verifyFingerprint(l.credId)) {
+            saveLock(null);
+            apSwitch.checked = false;
+            var o = document.getElementById("applock-options");
+            if (o) o.style.display = "none";
+            updateAppLockState();
+            applockMsg(t("applock_removed"), true);
+          } else {
+            applockMsg(t("lock_failed"), true);
+          }
+        } catch (e) {
+          applockMsg((e && e.name === "NotAllowedError") ? t("lock_cancelled") : t("lock_failed"), true);
+        }
+      });
+    }
+  }
+
+  /* ================= no history: clear the box on leave / refresh ================= */
+  function clearBoxes() {
+    document.querySelectorAll('input[name="q"]').forEach(function (i) { i.value = ""; });
+  }
+  window.addEventListener("beforeunload", clearBoxes);
+  window.addEventListener("pageshow", function (e) { if (e.persisted) clearBoxes(); });
+
+  /* ================= search form: attach visitor settings ================= */
+  var searchBox = document.querySelector(".search-box input[name='q']");
+  document.querySelectorAll('form[action="/search"]').forEach(function (form) {
+    form.addEventListener("submit", function (ev) {
+      var q = (form.querySelector('input[name="q"]') || {}).value || "";
+      if (!q.trim()) return; /* let the empty search page handle it */
+      ev.preventDefault();
+      var url = "/search?q=" + encodeURIComponent(q.trim()) +
+        "&limit=" + settings.perPage + "&sort=" + settings.sort;
+      if (settings.excludedSites.length) {
+        url += "&exclude=" + settings.excludedSites.join(",");
+      }
+      location.assign(url);
+    });
+  });
+
+  /* ================= live suggestions ================= */
+  var wrap = document.querySelector(".search-wrap");
+  if (searchBox && wrap) {
+    var drop = document.createElement("div");
+    drop.className = "suggest";
+    drop.id = "suggest";
+    wrap.appendChild(drop);
+    var timer = null;
+    function hideDrop() { drop.classList.remove("on"); drop.innerHTML = ""; }
+    searchBox.addEventListener("input", function () {
+      clearTimeout(timer);
+      if (!settings.suggestions) { hideDrop(); return; }
+      var q = searchBox.value.trim();
+      if (q.length < 2) { hideDrop(); return; }
+      timer = setTimeout(function () {
+        var url = "/api/suggest?q=" + encodeURIComponent(q);
+        if (settings.excludedSites.length) {
+          url += "&exclude=" + settings.excludedSites.join(",");
+        }
+        fetch(url).then(function (r) { return r.json(); })
+          .then(function (items) {
+            if (!items || !items.length) { hideDrop(); return; }
+            drop.innerHTML = "";
+            items.forEach(function (it) {
+              var a = document.createElement("a");
+              a.className = "suggest-item";
+              a.href = it.url;
+              if (settings.newTab) { a.target = "_blank"; a.rel = "noopener"; }
+              var tEl = document.createElement("div");
+              tEl.className = "s-title"; tEl.textContent = it.title;
+              var u = document.createElement("div");
+              u.className = "s-url"; u.textContent = it.url;
+              a.appendChild(tEl); a.appendChild(u);
+              drop.appendChild(a);
+            });
+            drop.classList.add("on");
+          })
+          .catch(function () { hideDrop(); });
+      }, 200);
+    });
+    searchBox.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") hideDrop();
+    });
+    document.addEventListener("click", function (e) {
+      if (!wrap.contains(e.target)) hideDrop();
+    });
+  }
+
+  /* ================= voice search (Web Speech API) ================= */
+  var mic = document.getElementById("mic-btn");
+  var langSel = document.getElementById("voice-lang");
+  var listenText = document.getElementById("listening-text");
+  var voiceNote = document.getElementById("voice-note");
+  function triggerVoice() {
+    if (mic) mic.click();
+  }
+  if (mic && searchBox) {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    mic.addEventListener("click", function () {
+      if (!SR) {
+        if (voiceNote) voiceNote.textContent = t("voice_needs_chrome");
+        return;
+      }
+      var rec = new SR();
+      rec.lang = langSel ? langSel.value : "bn-IN";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      mic.classList.add("listening");
+      if (listenText) listenText.classList.add("on");
+      rec.onresult = function (ev) {
+        searchBox.value = ev.results[0][0].transcript;
+        var form = searchBox.closest("form");
+        if (form) {
+          if (form.requestSubmit) form.requestSubmit();
+          else form.submit();
+        }
+      };
+      rec.onerror = function (ev) {
+        if (voiceNote) {
+          voiceNote.textContent = ev.error === "not-allowed"
+            ? t("voice_denied") : t("voice_nothing");
+        }
+      };
+      rec.onend = function () {
+        mic.classList.remove("listening");
+        if (listenText) listenText.classList.remove("on");
+      };
+      try { rec.start(); } catch (e) {}
+    });
+  }
+
+  /* ================= image search: submit when a photo is picked ================= */
+  var imgInput = document.getElementById("image-input");
+  var imgForm = document.getElementById("image-form");
+  if (imgInput && imgForm) {
+    imgInput.addEventListener("change", function () {
+      if (imgInput.files && imgInput.files.length) imgForm.submit();
+    });
+  }
+
+  /* ================= results page: respect settings ================= */
+  var aiBox = document.getElementById("ai-box");
+  var aiNote = document.getElementById("ai-note");
+  if (!settings.aiBox) {
+    if (aiBox) aiBox.style.display = "none";
+    if (aiNote) aiNote.style.display = "none";
+  }
+  if (!settings.newTab) {
+    document.querySelectorAll(".g-title a, .suggest-item").forEach(function (a) {
+      a.removeAttribute("target");
+      a.removeAttribute("rel");
+    });
+  }
+  var tabAi = document.getElementById("tab-ai-mode");
+  if (tabAi) {
+    tabAi.addEventListener("click", function () {
+      settings.aiBox = true;
+      saveSettings(settings);
+      updateAiState();
+      var box = document.getElementById("ai-box");
+      var note = document.getElementById("ai-note");
+      if (box) {
+        box.style.display = "";
+        box.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (note) {
+        note.style.display = "";
+        note.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }
+
+  /* ================= menu / bell dropdowns ================= */
+  var menuBtn = document.getElementById("menu-btn");
+  var menuDrop = document.getElementById("menu-drop");
+  var bellBtn = document.getElementById("bell-btn");
+  var bellDrop = document.getElementById("bell-drop");
+  function closeDrops() {
+    if (menuDrop) menuDrop.classList.remove("on");
+    if (bellDrop) bellDrop.classList.remove("on");
+  }
+  if (menuBtn && menuDrop) {
+    menuBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var wasOn = menuDrop.classList.contains("on");
+      closeDrops();
+      if (!wasOn) menuDrop.classList.add("on");
+    });
+  }
+  function renderActivity(sites) {
+    var list = document.getElementById("activity-list");
+    if (!list) return;
+    list.innerHTML = "";
+    if (!sites || !sites.length) {
+      list.textContent = t("no_sites");
+      return;
+    }
+    sites.slice(0, 5).forEach(function (s) {
+      var d = document.createElement("div");
+      d.className = "activity-item";
+      var n = document.createElement("div");
+      n.className = "a-name"; n.textContent = s.name;
+      var m = document.createElement("div");
+      m.className = "a-meta";
+      m.textContent = s.status + " · " + s.page_count + " " + t("pages_word");
+      d.appendChild(n); d.appendChild(m);
+      list.appendChild(d);
+    });
+  }
+  function refreshBellBadge(sites) {
+    var badge = document.getElementById("bell-badge");
+    if (!badge) return;
+    var n = (sites || []).filter(function (s) { return s.status === "crawling"; }).length;
+    badge.textContent = n;
+    badge.style.display = n ? "block" : "none";
+  }
+  if (bellBtn && bellDrop) {
+    bellBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var wasOn = bellDrop.classList.contains("on");
+      closeDrops();
+      if (!wasOn) {
+        bellDrop.classList.add("on");
+        fetch("/api/sites").then(function (r) { return r.json(); })
+          .then(function (sites) { renderActivity(sites); refreshBellBadge(sites); })
+          .catch(function () {});
+      }
+    });
+  }
+  document.addEventListener("click", function (e) {
+    if (menuDrop && !menuDrop.contains(e.target) && e.target !== menuBtn) closeDrops();
+    if (bellDrop && !bellDrop.contains(e.target) && e.target !== bellBtn) closeDrops();
+  });
+  fetch("/api/sites").then(function (r) { return r.json(); })
+    .then(function (sites) { refreshBellBadge(sites); })
+    .catch(function () {});
+
+  /* language + theme controls */
+  var langSelect = document.getElementById("lang-select");
+  if (langSelect) {
+    langSelect.addEventListener("change", function () { applyLang(langSelect.value); });
+  }
+  document.querySelectorAll('input[name="lang"]').forEach(function (r) {
+    r.addEventListener("change", function () { applyLang(r.value); });
+  });
+
+  /* ================= home pills ================= */
+  var aiPill = document.getElementById("ai-mode-pill");
+  if (aiPill) {
+    aiPill.addEventListener("click", function () {
+      settings.aiBox = !settings.aiBox;
+      saveSettings(settings);
+      updateAiState();
+    });
+  }
+  var voicePill = document.getElementById("voice-pill");
+  if (voicePill) voicePill.addEventListener("click", triggerVoice);
+  var lensPill = document.getElementById("lens-pill");
+  if (lensPill) {
+    lensPill.addEventListener("click", function () {
+      if (imgInput) imgInput.click();
+    });
+  }
+
+  /* ================= home info cards ================= */
+  fetch("/api/stats").then(function (r) { return r.json(); })
+    .then(function (st) {
+      var s1 = document.getElementById("stat-sites");
+      var s2 = document.getElementById("stat-pages");
+      if (s1) s1.textContent = st.total_sites;
+      if (s2) s2.textContent = st.total_pages;
+    })
+    .catch(function () {});
+  var todayEl = document.getElementById("today-date");
+  if (todayEl) {
+    try {
+      todayEl.textContent = new Date().toLocaleDateString(undefined, {
+        weekday: "short", day: "numeric", month: "short", year: "numeric"
+      });
+    } catch (e) { todayEl.textContent = new Date().toDateString(); }
+  }
+  updateAiState();
+
+  /* ================= home feed (latest indexed pages) ================= */
+  var feedList = document.getElementById("feed-list");
+  if (feedList) {
+    fetch("/api/feed").then(function (r) { return r.json(); })
+      .then(function (items) {
+        feedList.innerHTML = "";
+        if (!items || !items.length) {
+          var p = document.createElement("p");
+          p.className = "plain";
+          p.style.color = "var(--muted)";
+          p.textContent = t("no_pages_yet");
+          feedList.appendChild(p);
+          return;
+        }
+        var GRADIENTS = [
+          "linear-gradient(135deg,#2563eb,#7c3aed)",
+          "linear-gradient(135deg,#db2777,#f59e0b)",
+          "linear-gradient(135deg,#059669,#0ea5e9)",
+          "linear-gradient(135deg,#ea580c,#dc2626)",
+          "linear-gradient(135deg,#4f46e5,#06b6d4)"
+        ];
+        function hashStr(s) {
+          var h = 0;
+          for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+          return h;
+        }
+        items.forEach(function (it, idx) {
+          var card = document.createElement("article");
+          card.className = "feed-card glass";
+          card.style.animationDelay = (idx * 60) + "ms";
+          var thumb = document.createElement("div");
+          thumb.className = "feed-thumb";
+          thumb.style.background = GRADIENTS[hashStr(it.site || it.url) % GRADIENTS.length];
+          thumb.textContent = (it.title || "?").trim().charAt(0).toUpperCase();
+          var thumbLink = document.createElement("a");
+          thumbLink.href = it.url;
+          thumbLink.target = "_blank"; thumbLink.rel = "noopener";
+          thumbLink.appendChild(thumb);
+          var body = document.createElement("div");
+          body.className = "feed-body";
+          var titleEl = document.createElement("div");
+          titleEl.className = "f-title";
+          var titleLink = document.createElement("a");
+          titleLink.href = it.url;
+          titleLink.target = "_blank"; titleLink.rel = "noopener";
+          titleLink.textContent = it.title;
+          titleEl.appendChild(titleLink);
+          var snip = document.createElement("div");
+          snip.className = "f-snippet";
+          snip.textContent = it.snippet || "";
+          var meta = document.createElement("div");
+          meta.className = "f-meta";
+          meta.textContent = (it.site || it.url) + (it.crawled_at ? " · " + it.crawled_at : "");
+          body.appendChild(titleEl);
+          if (it.snippet) body.appendChild(snip);
+          body.appendChild(meta);
+          card.appendChild(thumbLink);
+          card.appendChild(body);
+          feedList.appendChild(card);
+        });
+      })
+      .catch(function () {});
+  }
+
+  /* ================= bottom nav ================= */
+  var path = location.pathname;
+  document.querySelectorAll(".bottom-nav .bn-item").forEach(function (item) {
+    var href = item.getAttribute("href") || "";
+    if ((path === "/" || path === "") && href === "/") item.classList.add("active");
+    else if (path.indexOf("/search") === 0 && item.id === "bn-search") item.classList.add("active");
+    else if ((path.indexOf("/settings") === 0 || path.indexOf("/policy") === 0) && href === "/settings") item.classList.add("active");
+  });
+  var bnSearch = document.getElementById("bn-search");
+  if (bnSearch) {
+    bnSearch.addEventListener("click", function (e) {
+      if ((location.pathname === "/" || location.pathname === "") && searchBox) {
+        e.preventDefault();
+        searchBox.focus();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    });
+  }
+  if ((location.pathname === "/" || location.pathname === "") &&
+      location.hash === "#search" && searchBox) {
+    searchBox.focus();
+  }
+
+  /* ================= Settings page: search settings UI ================= */
+  var summaryEl = document.getElementById("settings-summary");
+  if (summaryEl) {
+    document.querySelectorAll('input[name="perpage"]').forEach(function (r) {
+      r.checked = (String(settings.perPage) === r.value);
+      var card = r.closest(".radio-card");
+      if (card) card.classList.toggle("sel", r.checked);
+      r.addEventListener("change", function () {
+        settings.perPage = parseInt(r.value, 10) || 20;
+        saveSettings(settings);
+        updateSearchSummary();
+        document.querySelectorAll('input[name="perpage"]').forEach(function (x) {
+          var c = x.closest(".radio-card");
+          if (c) c.classList.toggle("sel", x.checked);
+        });
+      });
+    });
+    document.querySelectorAll('input[name="sort"]').forEach(function (r) {
+      r.checked = (settings.sort === r.value);
+      var card = r.closest(".radio-card");
+      if (card) card.classList.toggle("sel", r.checked);
+      r.addEventListener("change", function () {
+        settings.sort = r.value;
+        saveSettings(settings);
+        updateSearchSummary();
+        document.querySelectorAll('input[name="sort"]').forEach(function (x) {
+          var c = x.closest(".radio-card");
+          if (c) c.classList.toggle("sel", x.checked);
+        });
+      });
+    });
+    [["aibox", "aiBox"], ["suggest", "suggestions"], ["newtab", "newTab"]].forEach(function (pair) {
+      var name = pair[0], key = pair[1];
+      document.querySelectorAll('input[name="' + name + '"]').forEach(function (r) {
+        r.checked = ((settings[key] ? "on" : "off") === r.value);
+        var card = r.closest(".radio-card");
+        if (card) card.classList.toggle("sel", r.checked);
+        r.addEventListener("change", function () {
+          settings[key] = (r.value === "on");
+          saveSettings(settings);
+          updateSearchSummary();
+          updateAiState();
+          document.querySelectorAll('input[name="' + name + '"]').forEach(function (x) {
+            var c = x.closest(".radio-card");
+            if (c) c.classList.toggle("sel", x.checked);
+          });
+        });
+      });
+    });
+    var togglesWrap = document.getElementById("site-toggles");
+    if (togglesWrap) {
+      fetch("/api/sites").then(function (r) { return r.json(); })
+        .then(function (sites) {
+          window._siteNames = sites || [];
+          togglesWrap.innerHTML = "";
+          if (!sites || !sites.length) {
+            togglesWrap.innerHTML = "<p class=\"plain\">" + t("no_sites") + "</p>";
+            return;
+          }
+          sites.forEach(function (s) {
+            var row = document.createElement("label");
+            row.className = "toggle-row";
+            var main = document.createElement("span");
+            main.className = "t-main";
+            var nm = document.createElement("span");
+            nm.className = "t-name"; nm.textContent = s.name;
+            var u = document.createElement("span");
+            u.className = "t-url"; u.textContent = s.url;
+            main.appendChild(nm);
+            main.appendChild(document.createElement("br"));
+            main.appendChild(u);
+            var cb = document.createElement("input");
+            cb.type = "checkbox";
+            cb.checked = settings.excludedSites.indexOf(s.id) === -1;
+            cb.addEventListener("change", function () {
+              var i = settings.excludedSites.indexOf(s.id);
+              if (cb.checked && i !== -1) settings.excludedSites.splice(i, 1);
+              if (!cb.checked && i === -1) settings.excludedSites.push(s.id);
+              saveSettings(settings);
+              updateSearchSummary();
+            });
+            row.appendChild(main);
+            row.appendChild(cb);
+            togglesWrap.appendChild(row);
+          });
+          updateSearchSummary();
+        })
+        .catch(function () {});
+    }
+    updateSearchSummary();
+  }
+
+  /* init language last (it refreshes the dynamic summaries) */
+  applyLang(lang);
+})();

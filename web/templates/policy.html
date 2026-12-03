@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — Murshid Search{% endblock %}
+{% block content %}
+<main class="page">
+  <h1><span data-i18n="policy_title">Privacy Policy</span></h1>
+  <p class="plain"><span data-i18n="policy_intro_a">Murshid Search is a small personal search engine. It is built on one simple rule:</span> <b><span data-i18n="policy_intro_b">your searches are yours, and yours alone.</span></b></p>
+  <section class="panel glass">
+    <h2><span data-i18n="pol_not_save">What we do NOT save</span></h2>
+    <p class="plain">No user data is saved on the server, anywhere. We do not log
+    search queries, we do not store search history, we set no tracking cookies,
+    and we send no analytics. Each search is processed in memory and forgotten.
+    No history is saved — your searches are never stored anywhere, not on the
+    server and not in your browser.</p>
+    <h2><span data-i18n="pol_stored">What IS stored on the server</span></h2>
+    <p class="plain">Only the engine's own index: the titles and text of the
+    public pages the owner added from the Admin page, plus the owner's list of
+    added URLs and their names. That is the engine's data, not users' data.</p>
+    <h2><span data-i18n="pol_browser">What is stored in your browser</span></h2>
+    <p class="plain">Only your theme choice (Light or Dark), saved in your own
+    browser so the site looks the way you like it. It is never sent to the server.</p>
+    <h2><span data-i18n="pol_nologin">No sign-in</span></h2>
+    <p class="plain">Search works fully without any sign-in. There is no
+    Register, Login, Sign Up or Google Sign-In, and sign-in is never forced.</p>
+    <h2><span data-i18n="pol_ai">AI features (optional)</span></h2>
+    <p class="plain">Image search and the AI Answer box use Google's Gemini
+    (gemini-flash-latest) only when the server owner sets an API key. Your
+    uploaded image is sent to Gemini only to describe it, and the AI Answer
+    is grounded only in the indexed pages. Without the key, both features
+    stay off and plain text search keeps working.</p>
+  </section>
+</main>
+{% endblock %}

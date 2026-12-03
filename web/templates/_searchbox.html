@@ -1,0 +1,21 @@
+{# Shared search box: liquid-glass hero box with mic + language + camera. #}
+<div class="search-wrap">
+  <form action="/search" method="get" autocomplete="off">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" name="q" placeholder="Search your sites…" data-i18n-ph="search_ph" value="{{ query|default('') }}" aria-label="Search">
+      <select class="lang" id="voice-lang" title="Voice language" aria-label="Voice language">
+        <option value="bn-IN" selected>বাংলা</option>
+        <option value="en-IN">English</option>
+        <option value="hi-IN">हिन्दी</option>
+      </select>
+      <button type="button" class="mic-btn" id="mic-btn" title="Voice search">🎙️</button>
+      <button type="button" class="cam-btn" title="Search by image" onclick="document.getElementById('image-input').click()">📷</button>
+    </div>
+  </form>
+  <form id="image-form" action="/image-search" method="post" enctype="multipart/form-data" style="display:none">
+    <input type="file" id="image-input" name="image" accept="image/jpeg,image/png,image/webp" capture="environment">
+  </form>
+  <div class="listening-text" id="listening-text"><span data-i18n="listening">Listening…</span></div>
+  <div class="voice-note" id="voice-note"></div>
+</div>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Murshid Search{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<header class="topbar">
+  <button class="icon-btn" id="menu-btn" type="button" title="Menu">☰</button>
+  <a class="logo top-logo" href="/">Murshid Search</a>
+  <button class="icon-btn" id="bell-btn" type="button" title="Activity">🔔<span class="bell-badge" id="bell-badge" style="display:none">0</span></button>
+  <div class="menu-drop glass" id="menu-drop">
+    <a href="/admin" data-i18n="nav_admin">Admin</a>
+    <a href="/settings" data-i18n="nav_settings">Settings</a>
+    <a href="/policy" data-i18n="nav_policy">Policy</a>
+    <div class="menu-row">
+      <span data-i18n="language">Language</span>
+      <select class="lang-select" id="lang-select" title="Language" aria-label="Language">
+        <option value="en">English</option>
+        <option value="bn">বাংলা</option>
+        <option value="hi">हिन्दी</option>
+      </select>
+    </div>
+    <div class="menu-row">
+      <span data-i18n="theme">Theme</span>
+      <button class="icon-btn" id="theme-toggle" type="button" title="Dark / Light mode">🌙</button>
+    </div>
+  </div>
+  <div class="menu-drop glass" id="bell-drop">
+    <div class="menu-title"><span data-i18n="activity">Activity</span></div>
+    <div id="activity-list"><span data-i18n="loading">Loading…</span></div>
+  </div>
+</header>
+{% block content %}{% endblock %}
+<nav class="bottom-nav glass">
+  <a href="/" class="bn-item"><span class="bn-icon">🏠</span><span data-i18n="home">Home</span></a>
+  <a href="/#search" class="bn-item" id="bn-search"><span class="bn-icon">🔍</span><span data-i18n="search_nav">Search</span></a>
+  <a href="/settings" class="bn-item"><span class="bn-icon">👤</span><span data-i18n="you">You</span></a>
+</nav>
+<footer class="footer"><span data-i18n="footer">Murshid Search — your own small search engine. It searches only the sites you added.</span></footer>
+{# Black privacy cover: shown instantly when the app goes to background
+   (so the app-switcher snapshot is solid black). Removed only after
+   the fingerprint unlock succeeds. #}
+<div id="black-cover" style="display:none"></div>
+{# Fingerprint lock screen — shown only when AppLock applies to this page. #}
+<div class="lock-overlay" id="lock-overlay" style="display:none">
+  <div class="lock-card glass">
+    <div class="lock-icon">🫆</div>
+    <h2><span data-i18n="lock_title">Touch the fingerprint sensor</span></h2>
+    <p class="lock-note"><span data-i18n="lock_note">Only the registered finger unlocks this area.</span></p>
+    <button class="btn" id="lock-unlock-btn" type="button"><span data-i18n="lock_btn">Use fingerprint</span></button>
+    <p class="lock-err" id="lock-error" style="display:none"></p>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

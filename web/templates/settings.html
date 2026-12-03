@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Settings — Murshid Search{% endblock %}
+{% block content %}
+<main class="page">
+  <h1><span data-i18n="nav_settings">Settings</span></h1>
+  <p class="plain"><span data-i18n="settings_note">Your theme and language choices are saved only in your own browser. Nothing about you is sent to the server.</span></p>
+
+  <section class="panel glass">
+    <h2><span data-i18n="search_section">Search</span></h2>
+    <p class="plain" id="settings-summary"><span data-i18n="loading">Loading…</span></p>
+
+    <h3 class="sub-h"><span data-i18n="results_per_page">Results per page</span></h3>
+    <div class="radio-row" id="perpage-row">
+      <label class="radio-card"><input type="radio" name="perpage" value="10">10</label>
+      <label class="radio-card"><input type="radio" name="perpage" value="20">20</label>
+      <label class="radio-card"><input type="radio" name="perpage" value="50">50</label>
+    </div>
+
+    <h3 class="sub-h"><span data-i18n="sites_to_search">Sites to search</span></h3>
+    <p class="plain"><span data-i18n="sites_note">Off means that site's pages are excluded from results.</span></p>
+    <div id="site-toggles"><p class="plain"><span data-i18n="loading">Loading…</span></p></div>
+
+    <h3 class="sub-h"><span data-i18n="sort_label">Sort results</span></h3>
+    <div class="radio-row" id="sort-row">
+      <label class="radio-card"><input type="radio" name="sort" value="relevance"><span data-i18n="sort_relevance">Relevance</span></label>
+      <label class="radio-card"><input type="radio" name="sort" value="newest"><span data-i18n="sort_newest">Newest first</span></label>
+    </div>
+
+    <h3 class="sub-h"><span data-i18n="ai_box_label">AI answer box</span></h3>
+    <div class="radio-row" id="aibox-row">
+      <label class="radio-card"><input type="radio" name="aibox" value="on"><span data-i18n="on">On</span></label>
+      <label class="radio-card"><input type="radio" name="aibox" value="off"><span data-i18n="off">Off</span></label>
+    </div>
+
+    <h3 class="sub-h"><span data-i18n="suggestions_label">Live suggestions while typing</span></h3>
+    <div class="radio-row" id="suggest-row">
+      <label class="radio-card"><input type="radio" name="suggest" value="on"><span data-i18n="on">On</span></label>
+      <label class="radio-card"><input type="radio" name="suggest" value="off"><span data-i18n="off">Off</span></label>
+    </div>
+
+    <h3 class="sub-h"><span data-i18n="newtab_label">Open results in new tab</span></h3>
+    <div class="radio-row" id="newtab-row">
+      <label class="radio-card"><input type="radio" name="newtab" value="on"><span data-i18n="on">On</span></label>
+      <label class="radio-card"><input type="radio" name="newtab" value="off"><span data-i18n="off">Off</span></label>
+    </div>
+  </section>
+
+  <section class="panel glass">
+    <h2><span data-i18n="applock_title">AppLock — Fingerprint only</span></h2>
+    <p class="plain"><span data-i18n="applock_note">Your fingerprint never leaves your phone. It is checked by your phone itself — nothing biometric is sent to any server. This is a lock on this device only, not a login.</span></p>
+    <p class="plain"><span data-i18n="applock_black">When you leave the app, the screen turns black in the app switcher — nothing is visible until your fingerprint unlocks it again.</span></p>
+    <p class="plain" id="applock-state"><span data-i18n="applock_state_off">AppLock: off</span></p>
+    <label class="switch-row">
+      <input type="checkbox" id="applock-switch">
+      <span data-i18n="applock_title">AppLock — Fingerprint only</span>
+    </label>
+    <p class="notice err" id="applock-msg" style="display:none"></p>
+    <div id="applock-options" style="display:none">
+      <h3 class="sub-h"><span data-i18n="applock_scope">Lock applies to</span></h3>
+      <div class="radio-row">
+        <label class="radio-card"><input type="radio" name="applock_scope" value="admin"><span data-i18n="applock_admin_only">Admin panel only</span></label>
+        <label class="radio-card"><input type="radio" name="applock_scope" value="whole"><span data-i18n="applock_whole">Whole app</span></label>
+      </div>
+      <button class="btn danger" id="applock-remove" type="button"><span data-i18n="applock_remove">Remove fingerprint lock</span></button>
+      <p class="plain"><span data-i18n="applock_cleared_note">If you clear this browser's data, the lock is removed too.</span></p>
+    </div>
+  </section>
+
+  <section class="panel glass">
+    <h2><span data-i18n="theme">Theme</span></h2>
+    <div class="radio-row">
+      <label class="radio-card"><input type="radio" name="theme" value="light"><span data-i18n="light">☀️ Light</span></label>
+      <label class="radio-card"><input type="radio" name="theme" value="dark"><span data-i18n="dark">🌙 Dark</span></label>
+    </div>
+  </section>
+  <section class="panel glass">
+    <h2><span data-i18n="language">Language</span></h2>
+    <div class="radio-row">
+      <label class="radio-card"><input type="radio" name="lang" value="en">English</label>
+      <label class="radio-card"><input type="radio" name="lang" value="bn">বাংলা</label>
+      <label class="radio-card"><input type="radio" name="lang" value="hi">हिन्दी</label>
+    </div>
+  </section>
+  <section class="panel glass">
+    <h2><span data-i18n="about">About</span></h2>
+    <p class="plain"><span data-i18n="about_a">Murshid Search is your own small search engine. It searches only the sites you added from</span> <a href="/admin" data-i18n="nav_admin">Admin</a><span data-i18n="about_b">. No sign-in is needed — search works fully without any account, and sign-in is never forced.</span></p>
+    <p class="plain"><a href="/policy" data-i18n="nav_policy">Policy</a></p>
+  </section>
+</main>
+{% endblock %}
